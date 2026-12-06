@@ -382,7 +382,7 @@ function route(){
   const id = location.hash.slice(1);
   const s = DATA.length === 1 ? DATA[0] : DATA.find(d => d.id === id);
   if (!s) return picker();
-  if (S !== s) { S = s; unit = S.units.length - 1; mode = 'mix'; }
+  if (S !== s) { S = s; unit = S.units.length > 1 ? -1 : 0; mode = 'mix'; }
   home();
 }
 window.addEventListener('hashchange', route);
