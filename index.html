@@ -178,7 +178,7 @@ function home(){
   const hist = (store.get(hkey()) || []).slice(-6).reverse();
   const n = Math.min(S.count, poolFor().length);
   app.innerHTML = `
-  <header class="top"><h1>Hi ${esc(S.name)} 👋 单词抽背</h1><p>每次随机抽词，限时完成，达标就截图发给老师</p></header>
+  <header class="top"><h1>Hi ${esc(S.name)} 👋 单词抽背</h1><p>每天都要背：每天至少达标 1 次，截图发给老师</p></header>
   <main class="wrap">
     <section class="card goal"><div><div class="lbl">本次目标</div><b>${n}</b> 词 · <b>${S.minutes}</b> 分钟 · 正确率 ≥ <b>${S.pass}%</b></div></section>
     <section class="card"><p class="lbl">选单词表</p><div class="chips">
