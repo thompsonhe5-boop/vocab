@@ -144,34 +144,38 @@ function plans(t){
   if (words.length > 1) list.push(words.map(w => YD(w,1)));
   return list;
 }
+let tok = 0;
 function say(w){
   const t = spoken(w), id = ++sayId, a = getPlayer();
   try { a.pause(); } catch(e) {}
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
   const P = plans(t);
   let k = -1, part = 0, started = false, wd = null;
-  const fail = () => { if (id !== sayId) return; clearTimeout(wd); if (started) return; nextPlan(); };
-  const playPart = () => {
-    if (id !== sayId) return;
-    clearTimeout(wd);
-    const urls = P[k];
-    a.onerror = () => { if (id !== sayId) return; if (part > 0) { part++; part < urls.length ? playPart() : null; } else fail(); };
-    a.onloadedmetadata = () => { if (id === sayId && part === 0 && isFinite(a.duration) && a.duration < 0.25) fail(); };
-    a.ontimeupdate = () => { if (id === sayId && a.currentTime > 0.05) { started = true; clearTimeout(wd); } };
-    a.onended = () => { if (id !== sayId) return; part++; if (part < urls.length) playPart(); };
-    try {
-      a.src = urls[part];
-      if (urls.length > 1) a.playbackRate = 1.15; else a.playbackRate = 1;
-      const pr = a.play();
-      if (pr && pr.catch) pr.catch(err => { if (id !== sayId) return; if (err && err.name === 'NotAllowedError') { clearTimeout(wd); k = P.length; tts(t); } else if (part === 0) fail(); });
-    } catch(e) { if (part === 0) fail(); return; }
-    if (part === 0 && !started) wd = setTimeout(fail, 4000);
-  };
+  const live = my => my === tok && id === sayId;
   const nextPlan = () => {
-    if (id !== sayId) return;
     k++; part = 0; started = false;
     if (k >= P.length) { tts(t); return; }
     playPart();
+  };
+  const playPart = () => {
+    clearTimeout(wd);
+    const my = ++tok, urls = P[k];
+    const failHere = () => { if (!live(my)) return; tok++; clearTimeout(wd); if (started) { part++; if (part < urls.length) playPart(); } else nextPlan(); };
+    a.onerror = failHere;
+    a.onloadedmetadata = () => { if (live(my) && !started && isFinite(a.duration) && a.duration < 0.25) failHere(); };
+    a.ontimeupdate = () => { if (live(my) && a.currentTime > 0.05 && !started) { started = true; clearTimeout(wd); } };
+    a.onended = () => { if (!live(my)) return; part++; if (part < urls.length) playPart(); };
+    try {
+      a.src = urls[part];
+      a.playbackRate = urls.length > 1 ? 1.15 : 1;
+      const pr = a.play();
+      if (pr && pr.catch) pr.catch(err => {
+        if (!live(my)) return;
+        if (err && err.name === 'NotAllowedError') { tok++; clearTimeout(wd); tts(t); }
+        else if (!err || err.name !== 'AbortError') failHere();
+      });
+    } catch(e) { failHere(); return; }
+    if (!started) wd = setTimeout(failHere, 4000);
   };
   nextPlan();
 }
