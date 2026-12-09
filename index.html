@@ -133,35 +133,47 @@ function tts(t){
     s.speak(u); return true;
   } catch(e) { return false; }
 }
-// sources tried in order; all reachable in mainland China. Youdao/Baidu synthesize any phrase.
-const SRC = [
-  t => 'https://dict.youdao.com/dictvoice?type=1&audio=' + encodeURIComponent(t),
-  t => 'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(t),
-  t => 'https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text=' + encodeURIComponent(t),
-  t => 'https://tts.youdao.com/fanyivoice?le=eng&keyfrom=speaker-target&word=' + encodeURIComponent(t)
-];
+// Youdao (works in mainland China) only knows dictionary phrases, so: whole phrase → phrase without a/an/the
+// → Baidu → read the phrase word by word (every single word is in Youdao) → phone voice.
+const YD = (t, ty) => 'https://dict.youdao.com/dictvoice?type=' + ty + '&audio=' + encodeURIComponent(t);
+function plans(t){
+  const list = [[YD(t,1)], [YD(t,2)], ['https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text=' + encodeURIComponent(t)]];
+  const noArt = t.replace(/^(a|an|the)\s+/i, '');
+  if (noArt !== t) list.push([YD(noArt,1)]);
+  const words = t.split(/\s+/).map(w => w.replace(/[^A-Za-z'\-]/g,'')).filter(Boolean);
+  if (words.length > 1) list.push(words.map(w => YD(w,1)));
+  return list;
+}
 function say(w){
   const t = spoken(w), id = ++sayId, a = getPlayer();
   try { a.pause(); } catch(e) {}
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
-  let k = 0, ok = false, wd = null;
-  const next = () => {
-    if (id !== sayId || ok) return;
+  const P = plans(t);
+  let k = -1, part = 0, started = false, wd = null;
+  const fail = () => { if (id !== sayId) return; clearTimeout(wd); if (started) return; nextPlan(); };
+  const playPart = () => {
+    if (id !== sayId) return;
     clearTimeout(wd);
-    if (k >= SRC.length) { tts(t); return; }
-    const src = SRC[k++](t);
-    a.onerror = next;
-    a.onplaying = () => { if (id !== sayId) return; };
-    a.onloadedmetadata = () => { if (id === sayId && isFinite(a.duration) && a.duration < 0.25) next(); };
-    a.ontimeupdate = () => { if (id === sayId && a.currentTime > 0.05) { ok = true; clearTimeout(wd); a.ontimeupdate = null; } };
+    const urls = P[k];
+    a.onerror = () => { if (id !== sayId) return; if (part > 0) { part++; part < urls.length ? playPart() : null; } else fail(); };
+    a.onloadedmetadata = () => { if (id === sayId && part === 0 && isFinite(a.duration) && a.duration < 0.25) fail(); };
+    a.ontimeupdate = () => { if (id === sayId && a.currentTime > 0.05) { started = true; clearTimeout(wd); } };
+    a.onended = () => { if (id !== sayId) return; part++; if (part < urls.length) playPart(); };
     try {
-      a.src = src;
-      const p = a.play();
-      if (p && p.catch) p.catch(err => { if (id !== sayId) return; if (err && err.name === 'NotAllowedError') { clearTimeout(wd); k = SRC.length; next(); } else next(); });
-    } catch(e) { next(); return; }
-    wd = setTimeout(next, 4000);
+      a.src = urls[part];
+      if (urls.length > 1) a.playbackRate = 1.15; else a.playbackRate = 1;
+      const pr = a.play();
+      if (pr && pr.catch) pr.catch(err => { if (id !== sayId) return; if (err && err.name === 'NotAllowedError') { clearTimeout(wd); k = P.length; tts(t); } else if (part === 0) fail(); });
+    } catch(e) { if (part === 0) fail(); return; }
+    if (part === 0 && !started) wd = setTimeout(fail, 4000);
   };
-  next();
+  const nextPlan = () => {
+    if (id !== sayId) return;
+    k++; part = 0; started = false;
+    if (k >= P.length) { tts(t); return; }
+    playPart();
+  };
+  nextPlan();
 }
 
 /* ---------- answer checking ---------- */
