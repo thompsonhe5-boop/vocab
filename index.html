@@ -25,6 +25,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 .goal b{font-size:28px;color:var(--coral);font-variant-numeric:tabular-nums}
 .goal div{flex:1}
 .lbl{font-size:13px;color:var(--mute);margin:0 0 8px}
+.hint .wd{white-space:nowrap}.hint .gap{display:inline-block;width:2.2em;text-align:center;color:var(--coral);letter-spacing:0;font-weight:700}.hint .wn{font-size:13px;letter-spacing:0;margin-top:6px;font-family:inherit}
+#peek{display:block;margin:0 auto 10px;width:auto;padding:6px 14px;font-size:13px;min-height:36px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:10px 14px;border-radius:999px;background:var(--blue2);font-size:14px;min-height:44px;text-align:left}
 .chip.on{background:var(--blue);color:#fff}
@@ -111,30 +113,55 @@ const nowStr = () => { const d = new Date(); return (d.getMonth()+1) + '月' + d
 
 /* ---------- audio: Youdao (works in China) → browser voice fallback ---------- */
 const spoken = w => w.replace(/…|\.\.\./g,' someone ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
-let cur = null;
+let player = null, ttsOK = false, sayId = 0;
+function getPlayer(){ if (!player) { player = new Audio(); player.preload = 'auto'; } return player; }
+// unlock audio on the first tap (phones block sound that does not start from a tap)
+function unlockAudio(){
+  const a = getPlayer();
+  try { a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const p = a.play(); if (p && p.catch) p.catch(()=>{}); } catch(e) {}
+  try { if (window.speechSynthesis && !ttsOK) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); ttsOK = true; } } catch(e) {}
+}
+document.addEventListener('touchend', unlockAudio, {once:true, capture:true});
+document.addEventListener('click', unlockAudio, {once:true, capture:true});
 function tts(t){
   try {
-    const s = window.speechSynthesis; if (!s) return;
+    const s = window.speechSynthesis; if (!s) return false;
     s.cancel();
     const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 0.85;
     const v = s.getVoices().find(v => /en[-_]GB/i.test(v.lang)) || s.getVoices().find(v => /^en/i.test(v.lang));
     if (v) u.voice = v;
-    s.speak(u);
-  } catch(e) {}
+    s.speak(u); return true;
+  } catch(e) { return false; }
 }
+// sources tried in order; all reachable in mainland China. Youdao/Baidu synthesize any phrase.
+const SRC = [
+  t => 'https://dict.youdao.com/dictvoice?type=1&audio=' + encodeURIComponent(t),
+  t => 'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(t),
+  t => 'https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text=' + encodeURIComponent(t),
+  t => 'https://tts.youdao.com/fanyivoice?le=eng&keyfrom=speaker-target&word=' + encodeURIComponent(t)
+];
 function say(w){
-  const t = spoken(w);
-  if (cur) { try { cur.pause(); } catch(e) {} }
-  let done = false;
-  const fall = () => { if (!done) { done = true; tts(t); } };
-  try {
-    const a = new Audio('https://dict.youdao.com/dictvoice?type=1&audio=' + encodeURIComponent(t));
-    cur = a;
-    a.onerror = fall;
-    const p = a.play();
-    if (p && p.then) p.then(() => { done = true; }).catch(fall);
-    setTimeout(() => { if (!done) { try { a.pause(); } catch(e) {} fall(); } }, 2500);
-  } catch(e) { fall(); }
+  const t = spoken(w), id = ++sayId, a = getPlayer();
+  try { a.pause(); } catch(e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
+  let k = 0, ok = false, wd = null;
+  const next = () => {
+    if (id !== sayId || ok) return;
+    clearTimeout(wd);
+    if (k >= SRC.length) { tts(t); return; }
+    const src = SRC[k++](t);
+    a.onerror = next;
+    a.onplaying = () => { if (id !== sayId) return; };
+    a.onloadedmetadata = () => { if (id === sayId && isFinite(a.duration) && a.duration < 0.25) next(); };
+    a.ontimeupdate = () => { if (id === sayId && a.currentTime > 0.05) { ok = true; clearTimeout(wd); a.ontimeupdate = null; } };
+    try {
+      a.src = src;
+      const p = a.play();
+      if (p && p.catch) p.catch(err => { if (id !== sayId) return; if (err && err.name === 'NotAllowedError') { clearTimeout(wd); k = SRC.length; next(); } else next(); });
+    } catch(e) { next(); return; }
+    wd = setTimeout(next, 4000);
+  };
+  next();
 }
 
 /* ---------- answer checking ---------- */
@@ -149,28 +176,38 @@ function accepts(item, pool){
 }
 function pattern(w, first){
   const base = w.replace(/\([^)]*\)/g,'').replace(/…/g,'').trim();
-  let seen = false;
-  return base.split('').map(ch => {
-    if (/[a-z]/i.test(ch)) { if (first && !seen) { seen = true; return ch; } seen = true; return '_'; }
-    if (ch === ' ') { seen = false; return ' '; }
-    return ch;
-  }).join(' ').replace(/   /g,' ');
+  const words = base.split(/\s+/).filter(Boolean);
+  const parts = words.map(wd => {
+    let seen = false;
+    return '<span class="wd">' + esc(wd.split('').map(ch => {
+      if (/[a-z]/i.test(ch)) { if (first && !seen) { seen = true; return ch; } seen = true; return '_'; }
+      return ch;
+    }).join(' ')) + '</span>';
+  });
+  const note = words.length > 1 ? `<div class="wn">${words.length} 个词，词和词之间要打空格（红色 ␣ 是空格）</div>` : '';
+  return parts.join('<span class="gap" aria-label="空格">␣</span>') + note;
 }
 
 /* ---------- state ---------- */
 let S = null;      // student
-let unit = 0;      // index, or -1 = all
+let sel = [];      // chosen unit indexes; empty = all
 let mode = 'mix';
 let Q = null;      // running quiz
 let timer = null;
 
 function poolFor(){
-  const units = unit < 0 ? S.units : [S.units[unit]];
+  const units = sel.length ? sel.map(i => S.units[i]) : S.units;
   const out = [];
   units.forEach(u => u.words.forEach(w => out.push({w:w[0], zh:w[1], alts:(w[2]||'').split(';').filter(Boolean), u:u.title})));
   return out;
 }
 const hkey = () => 'vq_' + S.id;
+function selName(learn){
+  if (!sel.length) return S.units.length > 1 ? (learn ? '全部单词' : '全部混合') : S.units[0].title;
+  if (sel.length === 1) return S.units[sel[0]].title;
+  const short = sel.map(i => S.units[i].title.split(' · ')[0].replace(/^Class /,''));
+  return 'Class ' + short.join(' + ');
+}
 
 /* ---------- views ---------- */
 function home(){
@@ -181,9 +218,9 @@ function home(){
   <header class="top"><h1>Hi ${esc(S.name)} 👋 单词抽背</h1><p>每天都要背：每天至少达标 1 次，截图发给老师</p></header>
   <main class="wrap">
     <section class="card goal"><div><div class="lbl">本次目标</div><b>${n}</b> 词 · <b>${S.minutes}</b> 分钟 · 正确率 ≥ <b>${S.pass}%</b></div></section>
-    <section class="card"><p class="lbl">选单词表</p><div class="chips">
-      ${S.units.map((u,i) => `<button class="chip ${i===unit?'on':''}" data-u="${i}">${esc(u.title)}</button>`).join('')}
-      ${S.units.length > 1 ? `<button class="chip ${unit<0?'on':''}" data-u="-1">🔀 全部混合复习</button>` : ''}
+    <section class="card"><p class="lbl">选单词表（可以多选几课混在一起）· 共 ${poolFor().length} 词</p><div class="chips">
+      ${S.units.length > 1 ? `<button class="chip ${sel.length?'':'on'}" data-u="-1">🔀 全部混合复习</button>` : ''}
+      ${S.units.map((u,i) => `<button class="chip ${sel.includes(i)?'on':''}" data-u="${i}">${sel.includes(i)?'✓ ':''}${esc(u.title)}</button>`).join('')}
     </div></section>
     <section class="card"><p class="lbl">选题型</p><div class="modes">
       <button class="mode wide ${mode==='mix'?'on':''}" data-m="mix"><b>🎲 混合抽背（推荐）</b><small>四种题型随机出现</small></button>
@@ -197,7 +234,7 @@ function home(){
     ${DATA.length > 1 && PICK ? '<button class="ghost" id="back">← 换学生</button>' : ''}
     <p class="foot">读音来自有道词典，没声音时用手机自带语音</p>
   </main>`;
-  app.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { unit = +b.dataset.u; home(); });
+  app.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const i = +b.dataset.u; if (i < 0) sel = []; else { sel = sel.includes(i) ? sel.filter(x => x !== i) : [...sel, i].sort((x,y)=>x-y); if (sel.length === S.units.length) sel = []; } home(); });
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; home(); });
   app.querySelector('#go').onclick = start;
   app.querySelector('#learn').onclick = learn;
@@ -208,7 +245,7 @@ function home(){
 function learn(){
   const pool = poolFor();
   app.innerHTML = `
-  <header class="top"><h1>📚 ${esc(unit<0?'全部单词':S.units[unit].title)}</h1><p>点 🔊 听读音，跟读一遍，记住拼写</p></header>
+  <header class="top"><h1>📚 ${esc(selName(true))}</h1><p>点 🔊 听读音，跟读一遍，记住拼写</p></header>
   <main class="wrap"><section class="card"><ul class="wl">
     ${pool.map((p,i) => `<li><button class="say mini" data-i="${i}" aria-label="读音">🔊</button><div class="t"><b>${esc(p.w)}</b><span>${esc(p.zh)}</span></div></li>`).join('')}
   </ul></section><button class="big" id="go">学完了，开始抽背 →</button><button class="ghost" id="home">← 返回</button></main>`;
@@ -226,7 +263,7 @@ function start(){
   Q = {
     pool, items: picked.map((it,i) => ({...it, type: mode === 'mix' ? order[i % 4] : mode})),
     i: 0, right: 0, wrong: [], t0: Date.now(), limit: S.minutes * 60, done: false, review: false,
-    unitName: unit < 0 ? '全部混合' : S.units[unit].title
+    unitName: selName(false)
   };
   if (mode === 'mix') Q.items = shuffle(Q.items);
   timer = setInterval(tick, 250);
@@ -252,8 +289,8 @@ function ask(){
     opts = shuffle([it.zh, ...shuffle(zhs).slice(0,3)]);
   }
   const prompt = {
-    ls: `<button class="say" id="say" aria-label="再听一遍">🔊</button><div class="hint">${esc(pattern(it.w,false))}</div>`,
-    zs: `<div class="prompt zh">${esc(it.zh)}</div><div class="hint">${esc(pattern(it.w,true))}</div>`,
+    ls: `<button class="say" id="say" aria-label="再听一遍">🔊</button><button class="ghost sm" id="peek" type="button">听不到声音？点这里看中文</button><div class="hint">${pattern(it.w,false)}</div>`,
+    zs: `<div class="prompt zh">${esc(it.zh)}</div><div class="hint">${pattern(it.w,true)}</div>`,
     ec: `<div class="prompt">${esc(it.w)}</div><button class="say sm" id="say" aria-label="读音">🔊</button>`,
     lc: `<button class="say" id="say" aria-label="再听一遍">🔊</button><p class="lbl" style="text-align:center">听不清可以多点几次</p>`
   }[it.type];
@@ -271,6 +308,7 @@ function ask(){
   <button class="ghost" id="quit">${Q.review ? '结束回炉' : '放弃本次'}</button></main>`;
   tick();
   const sb = app.querySelector('#say'); if (sb) sb.onclick = () => say(it.w);
+  const pk = app.querySelector('#peek'); if (pk) pk.onclick = () => { pk.outerHTML = `<div class="prompt zh" style="font-size:20px">${esc(it.zh)}</div>`; };
   if (it.type === 'ls' || it.type === 'lc') say(it.w);
   app.querySelector('#quit').onclick = () => Q.review ? result() : home();
   if (choice) {
@@ -382,7 +420,7 @@ function route(){
   const id = location.hash.slice(1);
   const s = DATA.length === 1 ? DATA[0] : DATA.find(d => d.id === id);
   if (!s) return picker();
-  if (S !== s) { S = s; unit = S.units.length > 1 ? -1 : 0; mode = 'mix'; }
+  if (S !== s) { S = s; sel = []; mode = 'mix'; }
   home();
 }
 window.addEventListener('hashchange', route);
