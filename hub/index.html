@@ -210,8 +210,8 @@ function info(t, k, D){
         rep: d.ok ? `过关（第 ${(d.lv||0)+1} 关）` : d.tries ? `最长 ${Math.round(d.best||0)} 秒` : '未做' }; }
     case 'read': { const d = D.read[k] || {}, live = READ_FROM && k >= READ_FROM;
       return {ic:'📖', name:'阅读', url:'../read/#'+id, min:10, soon:!live,
-        desc: live ? '完成今天的阅读' : '阅读页面马上开放，开放前今天先不算',
-        ok:!!d.ok, half:false, st: d.ok ? '✓ 完成' : '', rep: d.ok ? '完成' : '未做' }; }
+        desc: live ? '完成今日阅读目标（每轮⭐1 颗以上算过）' : '阅读页面马上开放，开放前今天先不算',
+        ok:!!d.ok, half:!d.ok && (d.r||0)>0, st: d.ok ? '✓ 完成' : d.r ? `过了 ${d.r} 轮` : '', rep: d.total ? `${d.r||0} 轮 · 答对 ${d.right}/${d.total}` : '未做' }; }
     case 'write': { const d = D.write[k] || {};
       const P = {fix:['🕵️ 找错侦探 1 关',5], build:['🧩 拼句大师 1 关',5], write:['✍️ 今日一写（重点日）',ME.writeMin+3], ok:['三关全过：找错 + 拼句 + 今日一写',ME.writeMin+12]}[req];
       const ok = req === 'ok' ? !!d.ok : !!d[req];
