@@ -214,6 +214,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </main>
 
 <script src="config.js"></script>
+<script src="../me.js"></script>
 <script>
 /* ---------- students & topics ---------- */
 const STUDENTS={
@@ -292,8 +293,9 @@ const FUNC=new Set('i you he she it we they me my your his her our their is am a
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||'').toLowerCase();
-const ST=STUDENTS[ID]||{name:'',lv:'A'};
+const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||(window.MEP?MEP.cur():'')).toLowerCase();
+if(STUDENTS[ID]&&window.MEP)MEP.remember(ID,STUDENTS[ID].name);
+const ST=STUDENTS[ID]||(window.MEP&&MEP.forPage(ID,'speak'))||{name:'',lv:'A'};
 const KEY='speak3:'+(ID||'guest');
 // difficulty ladder (Thompson 12-17): easy -> hard; unlock next after passing on 3 different days
 const LEVELS=[[60,5],[120,5],[180,5],[60,3],[120,3],[180,3],[300,3]];
@@ -314,7 +316,7 @@ function streak(){
   return n;
 }
 function renderHome(){
-  $('who').textContent=ST.name?`${ST.name}，今天也开口说英语吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
+  $('who').textContent=ST.name?`${ST.name}，今天也开口说英语吧！`:'第一次来？请先做入学小测：打开 …/vocab/start/';
   const t=day(today());
   $('stStreak').textContent=streak();
   $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;

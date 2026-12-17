@@ -121,6 +121,7 @@ h2{font-size:18px;margin:30px 0 4px}
 </head>
 <body>
 <div id="app"></div>
+<script src="../me.js"></script>
 <script>
 /* ===================== 配置 CONFIG =====================
    页面：每个学生用 #id 打开，例如 hub/#haily
@@ -200,8 +201,18 @@ const wdi = d => (d.getDay()+6)%7;   // 0 = 周一
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const jget = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch(e) { return null; } };
 
-const ID = location.hash.slice(1).toLowerCase().split(/[?&]/)[0];
-const ME = STUDENTS[ID];
+const ID = location.hash.slice(1).toLowerCase().split(/[?&]/)[0] || (window.MEP ? MEP.cur() : '');
+if (STUDENTS[ID] && window.MEP) MEP.remember(ID, STUDENTS[ID].name);
+// 入学小测生成的新学员：按每天时长套用现成的周计划（周日不做每周检测，改成听+读）
+function newStudent(id){
+  const p = window.MEP && MEP.get(); if (!p || p.legacy || p.id !== id) return null;
+  const c = MEP.cfg(p), m = +p.m || 40;
+  const tpl = m >= 45 ? 'jade' : m >= 40 ? 'lexy' : 'xiangxiang';
+  const week = STUDENTS[tpl].week.map(d => d.slice()); week[6] = [[V],[S],[L,1],[R]];
+  return {name:p.n, listenGoal:c.listen.goal, writeMin:c.write.min, vocabMin:c.vocab.minutes, start:c.since, fresh:true,
+    pace:(m >= 45 ? '冲刺版 · 每天约 45 分钟' : m >= 40 ? '标准版 · 每天约 40 分钟' : '轻松版 · 每天约 30 分钟') + ' · ' + p.l + ' ' + MEP.TIERS[p.l], week};
+}
+const ME = STUDENTS[ID] || newStudent(ID);
 const HKEY = 'hub1:' + ID;
 let hub = jget(HKEY) || {manual:{}};
 const saveHub = () => { try { localStorage.setItem(HKEY, JSON.stringify(hub)); } catch(e){} };
@@ -277,7 +288,7 @@ function info(t, k, D){
   }
 }
 function plan(k){
-  if (k < START) return [];
+  if (k < (ME.start || START)) return [];
   return ME.week[wdi(parse(k))];
 }
 function dayStatus(k, D){
@@ -288,7 +299,7 @@ function dayStatus(k, D){
 function streak(D){
   let d = new Date(), n = 0;
   if (!dayStatus(dkey(d),D).all) d = addDays(d,-1);
-  while (dkey(d) >= START && dayStatus(dkey(d),D).all){ n++; d = addDays(d,-1); }
+  while (dkey(d) >= (ME.start || START) && dayStatus(dkey(d),D).all){ n++; d = addDays(d,-1); }
   return n;
 }
 
@@ -302,7 +313,7 @@ let sel = null, celebrated = {};
 function tasksOf(k, D){ return plan(k).map(t => Object.assign(info(t,k,D), {type:t[0]})); }
 
 function render(){
-  if (!ME){ app.innerHTML = `<div class="wrap"><div class="hd"><h1>今日任务</h1><p class="pace">请打开老师发给你的专属链接。</p></div></div>`; return; }
+  if (!ME){ app.innerHTML = `<div class="wrap"><div class="hd"><h1>今日任务</h1><p class="pace">第一次来？先做 15 分钟入学小测，系统会按你的水平配好每天的练习。</p><a class="big" style="display:block;text-align:center;margin-top:16px;padding:15px;border-radius:16px" href="../start/">开始入学小测 →</a></div></div>`; return; }
   const D = src(), today = new Date(), tk = dkey(today);
   const T = dayStatus(tk, D), all = tasksOf(tk, D), live = all.filter(x=>!x.soon);
   const total = live.length, mins = live.reduce((s,x)=>s+x.min,0);

@@ -213,6 +213,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </main>
 
 <script src="../speak/config.js"></script>
+<script src="../me.js"></script>
 <script>
 /* ================= CONTENT ================= */
 // students: lv A = beginner, B = mid (IELTS + HKDSE), C = IELTS 5.5-6. words = daily writing target, min = time for the ⚡ speed bonus
@@ -456,8 +457,9 @@ const RANKS=[[0,'🌱','新手'],[500,'✏️','铅笔'],[1500,'🖊️','钢笔
 /* ================= STATE ================= */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||'').toLowerCase();
-const ST=STUDENTS[ID]||{name:'',lv:'A',words:60,min:15};
+const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||(window.MEP?MEP.cur():'')).toLowerCase();
+if(STUDENTS[ID]&&window.MEP)MEP.remember(ID,STUDENTS[ID].name);
+const ST=STUDENTS[ID]||(window.MEP&&MEP.forPage(ID,'write'))||{name:'',lv:'A',words:60,min:15};
 const LV=ST.lv, BANK=LV==='A'?'A':'BC';
 const KEY='write1:'+(ID||'guest');
 let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
@@ -498,7 +500,7 @@ $('snd').textContent=db.snd?'🔊':'🔇';
 
 /* ================= HOME ================= */
 function renderHome(){
-  $('who').textContent=ST.name?`${ST.name}，今天也写一点英语吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
+  $('who').textContent=ST.name?`${ST.name}，今天也写一点英语吧！`:'第一次来？请先做入学小测：打开 …/vocab/start/';
   const t=day(today());
   $('stStreak').textContent=streak();
   $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;
