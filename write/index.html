@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日写作打卡 Write Daily</title>
+<style>
+/* Same family as 单词抽背 / 每日口语: ink blue band, white cards, coral accent; system fonts only (works in China) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10131c);--card:light-dark(#fff,#1b2030);--ink:light-dark(#18202f,#eef1f7);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#e6e1d6,#2b3247);--blue:#2443d6;--blue2:light-dark(#e9edff,#1e2748);--coral:#ff6a3d;--ok:#16a34a;--okbg:light-dark(#e8f8ee,#12301f);--bad:#e5484d;--badbg:light-dark(#fdecec,#3a1719);--warn:#f59e0b;--warnbg:light-dark(#fff8e8,#2d2410)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--blue);color:#fff;padding:20px max(5vw,16px) 50px;position:relative}
+.top h1{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.15;font-weight:800}
+.top p{margin:6px 0 0;opacity:.88;font-size:14px}
+.snd{position:absolute;top:16px;right:max(5vw,16px);font-size:20px;background:rgba(255,255,255,.15);border-radius:20px;padding:2px 10px}
+.wrap{position:relative;max-width:620px;margin:-34px auto 40px;padding:0 14px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(20,30,80,.08);padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:16px;margin:14px 0 4px}
+.big{display:block;width:100%;padding:16px;border-radius:14px;background:var(--coral);color:#fff;font-size:18px;font-weight:800;min-height:58px;margin-top:12px;text-align:center;text-decoration:none}
+.ghost{display:block;width:100%;padding:13px;border-radius:14px;background:var(--blue2);font-weight:600;min-height:48px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--blue2);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.stats small{color:var(--mute);font-size:12px}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:12px}
+.days i{aspect-ratio:1;border-radius:6px;background:var(--line);display:block}
+.days i.ok{background:var(--ok)}
+.days i.try{background:var(--warn);opacity:.6}
+.days i.now{outline:2px solid var(--coral);outline-offset:1px}
+.rank{display:flex;align-items:center;gap:10px;margin-top:12px}
+.rank .ic{font-size:30px;line-height:1}
+.rank .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.rank .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#ffb03d);width:0;transition:width .6s}
+.rank small{color:var(--mute);font-size:12.5px}
+.today{font-weight:800;font-size:15px;padding:8px 12px;border-radius:10px;margin-top:12px;text-align:center}
+.today.ok{background:var(--okbg);color:var(--ok)}
+.today.no{background:var(--blue2)}
+.task{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}
+.task .e{font-size:30px;line-height:1;flex:none}
+.task b{display:block;font-size:17px}
+.task small{color:var(--mute);font-size:13px;display:block;line-height:1.4}
+.task .st{margin-left:auto;flex:none;font-size:13px;font-weight:800;border-radius:20px;padding:3px 10px;background:var(--blue2)}
+.task.done{border-color:var(--ok);background:var(--okbg)}
+.task.done .st{background:var(--ok);color:#fff}
+.rules{margin:0;padding-left:20px;font-size:14.5px}
+.rules li{margin:3px 0}
+.small{font-size:13px;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.hide{display:none!important}
+/* game header */
+.ghead{display:flex;align-items:center;gap:10px;font-weight:800}
+.ghead .hearts{font-size:20px;letter-spacing:2px}
+.ghead .sc{margin-left:auto;background:var(--blue2);border-radius:20px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.combo{text-align:center;font-weight:800;color:var(--coral);min-height:24px;font-size:15px}
+.combo.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
+.q{font-size:14px;color:var(--mute);margin:6px 0 2px}
+.sent{font-size:21px;line-height:2.1;margin:8px 0 6px}
+.sent button{padding:0 3px;border-radius:7px;margin:0 1px;border-bottom:2px dotted var(--line)}
+.sent button.p{padding:0 6px;font-weight:800;color:var(--blue)}
+.sent button.nope{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.sent button.hit{background:var(--warnbg);color:#b45309;border-bottom-color:var(--warn)}
+.sent .fixed{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:7px;padding:0 4px}
+.sent.lock button{pointer-events:none}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:17px;font-weight:600}
+.opts button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.opts button.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.why{background:var(--blue2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.zh{font-size:17px;font-weight:700;margin:6px 0 10px}
+.slot{min-height:58px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.slot.good{border-color:var(--ok);background:var(--okbg)}
+.slot.bad{border-color:var(--bad)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:46px}
+.tile{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:600}
+.slot .tile{background:var(--blue2);border-color:transparent}
+.tile.gone{visibility:hidden}
+/* write */
+.prompt{font-size:18px;font-weight:700;line-height:1.45;margin:4px 0 6px}
+.data{font-size:14.5px;background:var(--blue2);border-radius:10px;padding:8px 12px;margin:6px 0;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:14px;background:var(--blue2);border-radius:20px;padding:3px 11px;border:2px solid transparent}
+.chips span.on{background:var(--okbg);color:var(--ok);border-color:var(--ok);font-weight:700}
+textarea{width:100%;min-height:220px;font:17px/1.6 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--blue)}
+.wbar{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.checks{margin-top:8px}
+.checks div{font-size:14px;border-left:4px solid var(--warn);background:var(--warnbg);border-radius:6px;padding:6px 10px;margin:6px 0}
+.checks .clean{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.checks i{font-style:normal;color:var(--bad);font-weight:700}
+/* result */
+.win{background:var(--okbg);border-radius:18px;padding:18px;text-align:center}
+.win .e{font-size:54px;line-height:1}
+.win h2{color:var(--ok);font-size:24px;margin:8px 0 2px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.kv div{background:var(--card);border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
+.kv b{display:block;font-size:19px;color:var(--ink)}
+.lose{background:var(--badbg);border-radius:18px;padding:18px;text-align:center}
+.lose h2{color:var(--bad)}
+.fx{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+.fx td{padding:7px 6px;border-top:1px dashed var(--line);vertical-align:top}
+.fx .w{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.fx .r{color:var(--ok);font-weight:700}
+.fx small{color:var(--mute)}
+.praise{background:var(--okbg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15px}
+.tidy{font-size:16px;line-height:1.75;background:var(--blue2);border-radius:12px;padding:10px 14px;margin:6px 0}
+.stars{font-size:34px;text-align:center;letter-spacing:4px}
+.mine{white-space:pre-wrap;font-size:15px;background:var(--blue2);border-radius:12px;padding:10px 14px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.float{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:28px;font-weight:900;color:var(--coral);z-index:98;pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-80px);opacity:0}}
+details summary{cursor:pointer;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>✍️ 每日写作打卡</h1>
+  <p id="who">Write a little English, every day.</p>
+  <button class="snd" id="snd" aria-label="声音开关">🔊</button>
+</header>
+<main class="wrap">
+
+<!-- ===== HOME ===== -->
+<section id="home">
+  <div class="card">
+    <div class="stats">
+      <div><b id="stStreak">0</b><small>🔥 连续天数</small></div>
+      <div><b id="stTotal">0</b><small>✅ 累计达标</small></div>
+      <div><b id="stXP">0</b><small>⭐ 总 XP</small></div>
+    </div>
+    <div class="rank"><span class="ic" id="rkIc">🌱</span><div style="flex:1"><b id="rkName">新手</b> <small id="rkNext"></small><div class="bar"><i id="rkBar"></i></div></div></div>
+    <div class="days" id="days" aria-label="最近 14 天"></div>
+    <div class="today no" id="todayMsg">今天还没达标</div>
+  </div>
+
+  <div class="card">
+    <h2>今天的 3 关</h2>
+    <p class="hint">三关全过 = 今天达标 ✅，还有 +50 XP 宝箱 🎁</p>
+    <button class="task" id="tFix"><span class="e">🕵️</span><span><b>找错侦探</b><small>8 句话，每句藏着 1 个错。找到它，改对它。</small></span><span class="st">开始</span></button>
+    <button class="task" id="tBuild"><span class="e">🧩</span><span><b>拼句大师</b><small>把词块拼成正确的句子，练连接词。</small></span><span class="st">开始</span></button>
+    <button class="task" id="tWrite"><span class="e">✍️</span><span><b>今日一写</b><small id="tWriteSub">写一小段，自己检查，发给老师。</small></span><span class="st">开始</span></button>
+    <button class="ghost hide" id="extra">🎮 再玩一轮（额外 XP，不影响达标）</button>
+  </div>
+
+  <div class="card">
+    <h2>规则</h2>
+    <ul class="rules">
+      <li>每天三关全过 = 达标，<b>连续达标</b>天数越多，XP 加成越高（最多 ×2）</li>
+      <li>找错、拼句各有 3 颗 ❤️，错一次扣一颗，扣完这一关重来</li>
+      <li>连续答对 3 题起有 <b>Combo</b> 🔥，分数翻倍</li>
+      <li>今日一写：写够字数、用上 2 个连接词才能交；自己把 ⚠️ 全改掉再交，额外 +20 XP</li>
+      <li>交完点「复制发给老师」，微信粘贴给老师</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== GAME (fix / build) ===== -->
+<section id="game" class="hide">
+  <div class="card">
+    <div class="ghead"><span id="gTitle">🕵️ 找错侦探</span><span class="hearts" id="hearts">❤️❤️❤️</span><span class="sc" id="gScore">0</span></div>
+    <div class="prog"><i id="gProg"></i></div>
+    <div class="combo" id="combo"></div>
+    <div id="gBody"></div>
+    <button class="big hide" id="gNext">下一题 →</button>
+  </div>
+  <button class="ghost" id="gQuit">回首页（这一关不算）</button>
+</section>
+
+<!-- ===== WRITE ===== -->
+<section id="write" class="hide">
+  <div class="card">
+    <p class="lbl" id="wLbl">今日一写</p>
+    <div class="prompt" id="wPrompt"></div>
+    <div class="data hide" id="wData"></div>
+    <p class="hint" id="wHint"></p>
+    <p class="lbl" style="margin-top:10px">至少用上 2 个（用上会变绿）：</p>
+    <div class="chips" id="wChips"></div>
+    <textarea id="wText" placeholder="在这里写… 自己打字，不要复制粘贴哦" autocapitalize="sentences" spellcheck="false"></textarea>
+    <div class="wbar"><span id="wCount">0 / 80 词</span><span id="wTime">⏱ 0:00</span></div>
+    <div class="prog"><i id="wProg"></i></div>
+    <div class="checks" id="wChecks"></div>
+    <button class="big" id="wSubmit" disabled>交卷 ✅</button>
+    <button class="ghost" id="wSwap">🔄 换一个题目</button>
+  </div>
+  <button class="ghost" id="wQuit">回首页（草稿会自动保存）</button>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="result" class="hide">
+  <div class="card" id="rTop"></div>
+  <div class="card hide" id="rWrite">
+    <h2>📄 你写的</h2>
+    <div class="mine" id="rMine"></div>
+    <button class="big" id="rCopy">📋 复制发给老师</button>
+    <p class="small" id="rCopyMsg" style="text-align:center;margin:6px 0 0">复制后到微信里粘贴给老师</p>
+  </div>
+  <div class="card hide" id="aiCard">
+    <h2>🧑‍🏫 老师助手先批一遍</h2>
+    <div id="aiBody"></div>
+  </div>
+  <button class="ghost" id="rHome">回首页</button>
+</section>
+</main>
+
+<script src="../speak/config.js"></script>
+<script>
+/* ================= CONTENT ================= */
+// students: lv A = beginner, B = mid (IELTS + HKDSE), C = IELTS 5.5-6. words = daily writing target, min = time for the ⚡ speed bonus
+const STUDENTS={
+  rebecca:{name:'Rebecca',lv:'A',words:80,min:15},
+  xiangxiang:{name:'Xiangxiang',lv:'A',words:50,min:12},
+  lexy:{name:'Lexy',lv:'A',words:70,min:15},
+  haily:{name:'Haily',lv:'B',words:120,min:20},
+  jade:{name:'Jade',lv:'C',words:150,min:25}
+};
+// 找错: sentence with [wrong part] | right | wrong option | wrong option | why (Chinese)
+const FIX={A:`She [go] to school by bus every day.|goes|going|go to|主语是 she/he/it，动词加 s
+My father [like] watching football.|likes|liking|is like|第三人称单数：likes
+Yesterday I [go] to the supermarket with my mum.|went|goed|have go|yesterday → 过去式 went
+I [very like] hot pot.|really like|very likes|like very|英语不说 very like，说 really like
+I like reading[, it] makes me relaxed.|. It| it|, that|逗号不能连接两个完整的句子
+Because it was raining[. We] stayed at home.|, we|. we|; because we|Because 从句不能单独成句，要连上主句
+There [have] many people in the park.|are|has|is|"某地有…" 用 there are
+I have [many homework] today.|a lot of homework|many homeworks|much homeworks|homework 不可数，不能用 many
+She is [a] honest girl.|an|the|one|honest 的 h 不发音，用 an
+I bought two [book] yesterday.|books|bookes|book's|two 后面用复数
+[i] think English is fun.|I|i'm|me|"我" 永远大写 I
+The movie was very [bored].|boring|bore|boredly|东西让人无聊：-ing
+I was so [exciting] about the trip.|excited|excite|excitement|人感到…：-ed
+My mother [she works] in a hospital.|works|she work|is works|主语只要一个：My mother works
+I am good [in] English.|at|on|for|固定搭配 be good at
+We arrived [to] Beijing at 9 p.m.|in|at|on|arrive in + 城市
+He [don't] like coffee.|doesn't|not|isn't|he/she/it 用 doesn't
+[Do] she have a cat?|Does|Is|Has|she 的疑问句用 Does
+I [am agree] with you.|agree|am agreed|agreeing|agree 本身是动词，不加 am
+It is [more better] than before.|better|more good|most better|better 已经是比较级
+I have lived here [since] three years.|for|from|during|"一段时间" 用 for
+I usually go to bed [in] 11 o'clock.|at|on|by|几点钟用 at
+Last weekend I [visit] my grandma.|visited|visiting|was visit|last weekend → 过去式
+My friend [is come] from Shanghai.|comes|is comes|come|"来自" 是 comes from，不加 is
+She can [sings] very well.|sing|singing|to sing|can 后面用动词原形
+I want [go] to Japan.|to go|going|go to|want to do
+He is [more tall] than me.|taller|more taller|tallest|短形容词比较级直接加 -er
+There are many [childs] in the park.|children|childrens|child|child 的复数是 children
+I [didn't went] to school yesterday.|didn't go|don't went|not went|didn't 后面用原形
+She [has] 20 years old.|is|have|was have|年龄用 be：She is 20
+Please [open] the light.|turn on|open up|close|开灯是 turn on the light
+I like [play] basketball.|playing|plays|played|like doing
+We had [a lunch] at noon.|lunch|the lunch|an lunch|一日三餐前一般不加 a
+How [many] money do you have?|much|lot|more|money 不可数，用 much
+Every [students have] a book.|student has|students has|student have|every + 单数名词 + 单数动词
+I [listen] music every night.|listen to|listening|hear|listen to music
+She [said me] a secret.|told me|said to me a|talked me|"告诉某人" 用 tell sb
+I'm [interesting] in music.|interested|interest|interests|be interested in
+Although it was cold[, but we] went out.|, we|but we|, so we|although 和 but 不能一起用
+My hometown [is a beautiful].|is beautiful|is beauty|beautiful|形容词后面没名词时，前面不加 a
+I [have been] to Beijing last year.|went|have gone|was go|有 last year 用一般过去时
+He runs very [quick].|quickly|quicker|quickness|修饰动词用副词 quickly
+She [didn't] at home yesterday.|wasn't|doesn't|not|"不在家" 是 wasn't at home
+The weather [is] very hot yesterday.|was|were|has|yesterday → was
+I enjoy [to swim].|swimming|swim|swam|enjoy doing
+We [discussed about] the plan.|discussed|discussed on|discuss about|discuss 后面直接跟名词
+He is a [five-years-old] boy.|five-year-old|five years old|five-years old|做定语时 year 不加 s
+I was tired[, I] went to bed early.|, so I|. so I| I|两个句子要用 so/and 或句号连起来
+[In last] Sunday, I cleaned my room.|Last|On last|At last|last + 时间，前面不加介词
+There [is] two cats on the sofa.|are|have|has|two cats 是复数，用 are`,
+BC:`The number of students [have] increased.|has|are|were|the number of … 作主语用单数
+A number of students [has] complained.|have|is|was|a number of … 意思是"很多"，用复数
+Technology is useful[, however,] it has drawbacks.|. However,|, however|however,|however 不是连词，前面要用句号或分号
+Because online learning is cheap[. Many] students choose it.|, many|. many|; many|Because 从句不能单独成句
+The graph shows the [percent] of people who cycle.|percentage|percents|percentages of|percent 前面要有数字；单独说"比例"用 percentage
+The government should invest more in [economy] development.|economic|economical|economics|名词前用形容词 economic（经济的）
+This has a negative [affect] on children.|effect|affection|affecting|名词是 effect，affect 是动词
+Sales [were increased] sharply in 2010.|increased|was increased|had increase|increase 表示"增长"时不用被动
+People who [lives] in cities often feel stressed.|live|living|is living|people 是复数：live
+It is important [for students learn] to manage time.|for students to learn|students learn|for students learning|It is important for sb to do
+Despite [it was expensive], many people bought it.|its high price|of it was expensive|it is expensive|despite 后面接名词，不接句子
+Although the price was high[, but many] people bought it.|, many|but many|, so many|although 和 but 不能同时用
+The [informations were] useful.|information was|information were|informations was|information 不可数
+Governments should [take measure] to reduce pollution.|take measures|make measure|do measures|固定搭配 take measures
+[In my opinion, I think] cities need more parks.|In my opinion,|I think in my opinion,|In my opinion I think|in my opinion 和 I think 意思重复
+The crime rate [have] been rising.|has|are|is|rate 是单数：has been
+There are [less] cars in the city centre.|fewer|lesser|little|可数名词用 fewer
+Long working hours can [lead people feel] stressed.|make people feel|lead to people feel|cause people feel|"让人…" 用 make sb do
+The proportion of women [raised] from 20% to 35%.|rose|raise|was risen|rise 不带宾语，过去式 rose
+[Compare with] 2000, prices are much higher.|Compared with|Comparing with|Compare to|句首用 Compared with
+Students can [learn knowledge] from books.|gain knowledge|study knowledges|learn knowledges|knowledge 搭配 gain / acquire
+These [phenomenon are] common.|phenomena are|phenomenons are|phenomenon is|phenomenon 的复数是 phenomena
+Living [standard has] improved a lot.|standards have|standard have|standards has|生活水平习惯用复数 living standards
+Not only [it saves] time, but it also saves money.|does it save|it save|saves it|Not only 放句首要倒装
+The chart [illustrate] the changes.|illustrates|illustrated by|illustrating|主语 chart 是单数
+From 1990 to 2000, the figure [increases] steadily.|increased|has increased|is increasing|过去的时间段用一般过去时
+The city [where I visited] was beautiful.|that I visited|where I visited it|which I visited it|visit 缺宾语，用 that/which，不用 where
+I [am used to get up] early.|am used to getting up|used to getting up|am use to get up|be used to + doing
+This plan has many [advantage].|advantages|advantage's|advantagies|many + 复数
+[Beside], it is cheaper.|Besides|Beside that|Besides of|"此外" 是 Besides（有 s）
+It is [a good news].|good news|a good new|good newses|news 不可数，不加 a
+One of the [reason] is cost.|reasons|reason's|reasones|one of + 复数名词
+Each of the students [have] a laptop.|has|are having|were|each of … 作主语用单数
+The government should [pay attention on] traffic.|pay attention to|pay attention at|pay attentions to|pay attention to
+My teacher suggested [me to] study abroad.|that I|me|for me to|suggest 不接 sb to do
+This trend is likely to [continuous].|continue|continuing|continuation|to 后面用动词原形
+Cycling is [more healthier] than driving.|healthier|much more healthier|most healthier|不要 more + -er 叠用
+Food was the largest expense[, it accounted] for 40%.|, accounting|, it accounting|. it accounted|逗号连句；改成分词 accounting
+The [amount] of cars doubled.|number|amounts|quantity of the|可数名词用 the number of
+The country is famous for [it's] beaches.|its|it|its'|its = 它的；it's = it is
+In conclusion, I [am believe] it is a good idea.|believe|am believed|believing|believe 是动词，不加 am
+[There have] many reasons for this.|There are|There has|It has|"有…" 用 there are
+Remote work [let] employees save time.|lets|letting|is let|主语单数，动词加 s
+University should be free[, this] would help poor students.|. This|, which this| this|逗号连句：用句号分开
+[In the recent years], prices have risen.|In recent years|In the recent year|In recently years|In recent years 不加 the
+Mobile phones have [changed people life].|changed people's lives|changed people lives|changed peoples' life|所有格 people's，复数 lives
+[Most of people] agree with this.|Most people|The most people|Almost people|直接说 most people
+He has worked here [since five years].|for five years|since five years ago|for five years ago|一段时间用 for
+[Despite of] the rain, the event continued.|Despite|In spite|Although of|despite 后面不加 of
+The pie chart [is shown] the proportion of spending.|shows|is showing of|was shown|图表"展示"用主动 shows`};
+// 拼句: tiles split by / | 中文
+const BUILD={A:`I was tired,/so/I went/to bed/early.|我很累，所以早早睡了。
+She likes cats,/but/she/doesn't like/dogs.|她喜欢猫，但不喜欢狗。
+Although/it was/raining,/we/played/football.|虽然在下雨，我们还是踢了足球。
+My mother/cooks/dinner/every evening.|我妈妈每天晚上做饭。
+There are/three/people/in my family.|我家有三口人。
+I have/never/been/to Japan.|我从来没去过日本。
+Yesterday/I/went to the park/with my friends.|昨天我和朋友去了公园。
+If/it is sunny/tomorrow,/we will/go hiking.|如果明天晴天，我们就去徒步。
+He is/taller/than/his brother.|他比他哥哥高。
+When/I got home,/my dog/was sleeping.|我到家的时候，我的狗在睡觉。
+I want/to learn/how to/swim.|我想学怎么游泳。
+This is/the best/movie/I have ever seen.|这是我看过最好的电影。
+We/stayed at home/because/it was/too cold.|我们待在家里，因为天太冷了。
+Do you/want to/have lunch/with me?|你想和我一起吃午饭吗？
+My phone/is/older/than yours.|我的手机比你的旧。
+I usually/play games/after/I finish/my homework.|我通常写完作业后玩游戏。
+It is/important/to drink/enough water.|喝足够的水很重要。
+My best friend/lives/next to/my school.|我最好的朋友住在我学校旁边。
+I can't/go out/because/I have/a lot of homework.|我不能出去，因为我有很多作业。
+She has/been learning/English/for two years.|她学英语已经两年了。
+The bag/was/too expensive,/so/I didn't buy it.|这个包太贵了，所以我没买。
+What/do you/usually do/at weekends?|你周末通常做什么？
+My hometown/is famous/for/its delicious food.|我的家乡以美食出名。
+I felt/nervous/before/the exam.|考试前我很紧张。
+He/asked me/to help him/with his homework.|他请我帮他写作业。
+Reading/makes me/happy/and/relaxed.|阅读让我开心又放松。
+The weather/was bad,/but/we/had fun.|天气不好，但我们玩得很开心。
+I will/call you/when/I arrive.|我到了就给你打电话。
+First,/I/brush my teeth./Then,/I/have breakfast.|首先我刷牙，然后吃早饭。
+My favourite season/is/autumn/because/it is/cool.|我最喜欢秋天，因为很凉爽。`,
+BC:`Although/online learning/is convenient,/it/requires/strong self-discipline.|虽然网课方便，但它需要很强的自律。
+The number of/car owners/increased/significantly/between 2000 and 2010.|2000 到 2010 年间，车主数量大幅增长。
+Overall,/it is clear that/coffee consumption/rose/over the period.|总体来看，咖啡消费量在这段时间里上升了。
+However,/this view/ignores/the cost/of such a policy.|然而，这种观点忽视了这项政策的成本。
+As a result,/many young people/cannot afford/to buy a house.|因此，很多年轻人买不起房。
+Not only/does exercise/improve health,/but it also/reduces stress.|运动不仅改善健康，还能减压。
+Children/who spend/too much time online/may develop/poor social skills.|上网太久的孩子可能社交能力差。
+By contrast,/the figure for/rural areas/remained stable/at around 20%.|相比之下，农村地区的数字稳定在 20% 左右。
+One reason/for this/is that/housing prices/have risen/sharply.|其中一个原因是房价大幅上涨。
+In my opinion,/the benefits/of tourism/outweigh/its drawbacks.|我认为旅游业的好处大于坏处。
+Governments/should invest more/in public transport/to reduce/traffic congestion.|政府应该多投资公共交通来减少拥堵。
+It is often argued/that/university education/should be/free for everyone.|人们常说大学教育应该对所有人免费。
+While/some people/prefer city life,/others/enjoy/the peace of the countryside.|有些人喜欢城市生活，而另一些人喜欢乡村的宁静。
+The proportion of/elderly people/is expected/to double/by 2050.|老年人的比例预计到 2050 年会翻倍。
+This means that/students/can study/at their own pace.|这意味着学生可以按自己的节奏学习。
+For example,/many Chinese families/spend/a large part of their income/on education.|例如，很多中国家庭把很大一部分收入花在教育上。
+Unless/action is taken/now,/the problem/will become/worse.|除非现在采取行动，否则问题会更严重。
+Sales/peaked at/500 units/in March/before falling/sharply.|销量在三月达到 500 件的峰值，随后大幅下降。
+Whereas/men/spent more on sport,/women/spent more/on clothing.|男性在运动上花得更多，而女性在服装上花得更多。
+Consequently,/fewer people/are willing/to work/in rural areas.|因此，愿意在农村工作的人更少了。
+Despite/the high cost,/many parents/send their children/to private schools.|尽管费用高，很多父母仍送孩子上私立学校。
+Those who/support this idea/claim that/it saves/time and money.|支持这个观点的人认为它省时省钱。
+There was/a dramatic increase/in the number of/visitors/after 2015.|2015 年后游客数量急剧增加。
+Technology/has made/it easier/for people/to work from home.|科技让人们在家办公更容易了。
+On the one hand,/advertising/provides/useful information/to consumers.|一方面，广告为消费者提供有用的信息。
+It is true that/social media/can spread/false information/quickly.|社交媒体确实会迅速传播虚假信息。
+The main reason/why/people move/to cities/is/better job opportunities.|人们搬到城市的主要原因是更好的工作机会。
+Hong Kong/is/one of/the most expensive/cities/in the world.|香港是世界上最贵的城市之一。
+If/students/had more free time,/they/would be/more creative.|如果学生有更多空闲时间，他们会更有创造力。
+To sum up,/both sides/have/valid points.|总之，双方都有道理。`};
+// 今日一写: prompt | 中文提示 | data (optional, \n = new line) | linking words (comma-separated)
+const PROMPTS={
+A:`Describe your bedroom.|房间里有什么？你最喜欢哪样东西？为什么？||and,but,because,also
+What did you do last weekend?|用过去时！做了什么、和谁、感觉怎么样||first,then,after that,because
+Write about your favourite food.|它是什么？在哪儿吃？为什么喜欢？||because,also,for example,but
+Write about your best friend.|叫什么？怎么认识的？一起做什么？||because,and,also,so
+Describe a normal day in your life.|早上、下午、晚上分别做什么||first,then,after that,finally
+Write about your hometown.|在哪儿？大还是小？好的地方、不好的地方||but,because,also,for example
+Write about a place you want to travel to.|去哪儿？和谁？想做什么？||because,so,also,and
+What is your favourite season? Why?|为什么？那个季节你会做什么？||because,for example,but,also
+Write about a movie or TV show you like.|讲了什么？你最喜欢谁？||because,but,also,so
+Write a message to your friend inviting him or her to your birthday party.|时间、地点、要做什么、请回复你（中考常考）||and,because,so,also
+What are your plans for next weekend?|用 will / be going to！||first,then,because,also
+How do you use your phone? Is it good or bad?|用来做什么？每天多久？好处和坏处||but,because,for example,so
+Write about your favourite teacher.|教什么？为什么喜欢他/她？||because,also,for example,so
+Write about a happy day you remember.|什么时候？发生了什么？为什么开心？||first,then,because,so
+Introduce your family.|有谁？他们做什么？你们一起做什么？||and,also,but,because
+Is it good to have a pet? Why?|你的看法 + 两个理由||because,also,but,so
+Write about a gift you got.|谁送的？是什么？你喜欢吗？||because,so,and,but
+Write about your favourite sport or hobby.|多久做一次？和谁？为什么喜欢？||because,also,for example,so
+What did you eat yesterday?|早饭、午饭、晚饭，好吃吗？||first,then,but,because
+Write an email to a new pen friend to introduce yourself.|名字、年龄、爱好、学校（中考常考）||and,also,because,but
+Should students wear school uniforms?|你同意还是不同意？两个理由||because,also,but,so
+What makes a good friend?|好朋友应该是什么样的？举例||because,for example,also,so
+How can we stay healthy?|给出 3 个建议||first,also,because,finally
+What is your dream job? Why?|做什么？为什么？需要学什么？||because,so,also,but`,
+B:`Some people think students should study at home rather than at school. Do you agree?|观点 + 两个理由 + 例子||however,for example,in addition,therefore
+Write an overview and two details for this data.|先写 Overall… 再写两个最重要的变化（雅思小作文）|Tourists visiting Hong Kong (millions);;2010: 20 → 2014: 40 → 2018: 60 → 2020: 5|overall,while,however,by contrast
+Is social media good or bad for teenagers?|好处 + 坏处 + 你的看法||on the other hand,for example,however,as a result
+Write a letter to your school principal suggesting how to improve the canteen.|DSE 风格：问题、建议、好处||firstly,in addition,therefore,for example
+Should mobile phones be banned in schools?|你的立场 + 两个理由||however,for example,as a result,therefore
+Write a blog post about a festival in your city.|什么节、人们做什么、你的回忆||for example,in addition,also,although
+Is it better to live in a city or in the countryside?|比较两边，再给结论||whereas,however,on the other hand,overall
+Many students take part-time jobs. Is this a good idea?|好处、坏处、结论||however,for example,as a result,although
+Compare how students travelled to school in 2020 and 2024.|先写 Overall… 再比较（雅思小作文）|Walk: 45% → 25%;;Bus: 30% → 45%;;Car: 25% → 30%|overall,while,whereas,by contrast
+Should university education be free?|观点 + 理由 + 例子||however,therefore,for example,in addition
+Write a blog post about a time you failed and what you learned.|DSE 风格：发生了什么、学到了什么||although,however,as a result,finally
+Are video games harmful to young people?|两边都说，再给观点||on the other hand,for example,however,therefore
+Should people eat less meat?|健康、环境、你的看法||because of,in addition,however,as a result
+What are the advantages of learning a second language?|至少两个好处 + 例子||firstly,in addition,for example,therefore
+Should homework be banned?|你的立场 + 理由||however,for example,as a result,although
+Is online shopping better than going to shops?|比较 + 结论||whereas,however,for example,overall
+Describe how this student spends a day.|先写 Overall… 再写细节（雅思小作文）|Sleep 33%;;Study 29%;;Phone 21%;;Other 17%|overall,while,followed by,whereas
+Should children have to help with housework?|观点 + 理由 + 例子||because,for example,however,therefore
+Write an article for the school magazine: how to reduce stress before exams.|DSE 风格：3 个建议||firstly,in addition,for example,finally
+Do we need to travel abroad to learn about other cultures?|观点 + 理由||however,for example,although,therefore`,
+C:`Some people believe working from home benefits both employers and employees. Write one body paragraph supporting this view.|主题句 → 解释 → 例子 → 小结||consequently,a clear example is,this means that,moreover
+Write an introduction and overview for this line graph.|改写题目 + Overall 两个主要趋势（小作文）|Electricity sources in Country X, 2000→2020;;Coal: 60% → 30%;;Solar: 2% → 25%;;Gas: about 20% (stable)|overall,whereas,by contrast,remained
+Governments should spend more on public transport than on roads. Write an introduction and one body paragraph.|立场要清楚||consequently,for instance,this means that,nevertheless
+Many young people now leave their hometowns to work in big cities. Discuss the causes and effects.|原因一段 + 影响一段（各写短一点）||one reason is that,as a result,consequently,in addition
+Advertising aimed at children should be banned. Discuss both views and give your opinion.|两边各 2-3 句 + 观点||on the one hand,on the other hand,nevertheless,in my view
+International tourism brings more problems than benefits. To what extent do you agree?|立场 + 一个主要论点展开||although,consequently,a clear example is,overall
+Write an overview and key comparisons for this bar chart.|Overall + 2 组对比（小作文）|Adults who exercise weekly, 2010 → 2020;;18–30: 55% → 70%;;31–50: 40% → 45%;;51+: 30% → 25%|overall,whereas,in contrast,the only group
+Online education will replace traditional classrooms. To what extent do you agree?|立场 + 理由 + 例子||while,nevertheless,this means that,for instance
+Should prisons focus on punishment or rehabilitation?|两边 + 观点||whereas,consequently,in my view,for example
+People today are less happy than in the past, despite having more money. Why?|2 个原因 + 例子||one reason is that,in addition,this means that,consequently
+The best way to reduce traffic congestion is to increase fuel prices. Do you agree?|同意/不同意 + 替代方案||however,a more effective way,consequently,for instance
+Museums and galleries should be free for everyone. Do you agree?|立场 + 理由||furthermore,this means that,nevertheless,for example
+Write an overview and describe the stages of this process.|Overall: 几个步骤、从…到…（小作文）|How recycled paper is made:;;collect → sort → make pulp → clean → press → dry → new paper|overall,first,once,finally
+Children should learn to cook at school. Do you agree?|立场 + 理由 + 例子||furthermore,for instance,consequently,although
+Is it more important to protect the environment or to grow the economy?|两边 + 平衡的观点||whereas,nevertheless,in the long run,consequently
+Celebrities have too much influence on young people. Do you agree?|观点 + 例子||a clear example is,however,consequently,in addition
+Space exploration is a waste of money. Do you agree?|立场 + 理由||although,in addition,this means that,nevertheless
+Write an overview and key details for this table.|Overall + 对比（小作文）|Average house price (USD thousand), 2015 → 2025;;City A: 300 → 520;;City B: 250 → 260;;City C: 400 → 380|overall,whereas,by contrast,slightly
+Fast food should be taxed more heavily. Do you agree?|立场 + 理由 + 例子||consequently,for instance,however,in addition
+Some people think school should teach practical skills like managing money. Do you agree?|立场 + 理由 + 例子||furthermore,a clear example is,this means that,although`};
+const RANKS=[[0,'🌱','新手'],[500,'✏️','铅笔'],[1500,'🖊️','钢笔'],[4000,'📜','小作家'],[8000,'📚','作家'],[15000,'🏆','大师']];
+
+/* ================= STATE ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||'').toLowerCase();
+const ST=STUDENTS[ID]||{name:'',lv:'A',words:60,min:15};
+const LV=ST.lv, BANK=LV==='A'?'A':'BC';
+const KEY='write1:'+(ID||'guest');
+let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
+db.days=db.days||{}; db.xp=db.xp||0; if(db.snd===undefined)db.snd=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const dkey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>dkey(new Date());
+const day=k=>db.days[k]||(db.days[k]={fix:false,build:false,write:false,ok:false,xp:0,round:0,swap:0});
+const DAYNO=Math.floor((new Date(today()+'T12:00:00')-new Date('2026-12-01T12:00:00'))/864e5);
+const parse=(s,n)=>s.trim().split('\n').map(l=>l.split('|')).filter(a=>a.length>=n);
+const FIXES=parse(FIX[BANK],5), BUILDS=parse(BUILD[BANK],2), PROMPTS_L=parse(PROMPTS[LV],2);
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// every student walks through the whole bank in their own fixed random order, a new slice each day
+function slice(list,salt,n,k){const p=shuffle(list.map((_,i)=>i),rng(ID+salt));const out=[];for(let i=0;i<n;i++)out.push(list[p[(k*n+i)%p.length]]);return out}
+function streak(){let n=0,d=new Date();if(!(db.days[dkey(d)]||{}).ok)d.setDate(d.getDate()-1);while((db.days[dkey(d)]||{}).ok){n++;d.setDate(d.getDate()-1)}return n}
+const mult=()=>Math.min(2,1+0.1*streak());
+function addXP(n){n=Math.round(n*mult());db.xp+=n;day(today()).xp+=n;save();return n}
+function show(id){['home','game','write','result'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
+
+/* ================= FX: sound, confetti ================= */
+let ac;
+function beep(kind){
+  if(!db.snd)return;
+  try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const notes=kind==='ok'?[660,880]:kind==='win'?[523,659,784,1047]:kind==='bad'?[200,150]:[440];
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;
+      o.type=kind==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}
+  if(kind==='bad'&&navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
+}
+function confetti(n=70){const cs=['#ff6a3d','#2443d6','#16a34a','#f59e0b','#e5484d','#a855f7'];
+  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];
+    s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4000)}}
+function floatTxt(t){const s=document.createElement('div');s.className='float';s.textContent=t;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
+$('snd').onclick=()=>{db.snd=!db.snd;save();$('snd').textContent=db.snd?'🔊':'🔇';if(db.snd)beep('ok')};
+$('snd').textContent=db.snd?'🔊':'🔇';
+
+/* ================= HOME ================= */
+function renderHome(){
+  $('who').textContent=ST.name?`${ST.name}，今天也写一点英语吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
+  const t=day(today());
+  $('stStreak').textContent=streak();
+  $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;
+  $('stXP').textContent=db.xp;
+  let r=0;RANKS.forEach((x,i)=>{if(db.xp>=x[0])r=i});
+  $('rkIc').textContent=RANKS[r][1];$('rkName').textContent=RANKS[r][2];
+  const nx=RANKS[r+1];
+  $('rkNext').textContent=nx?`还差 ${nx[0]-db.xp} XP 升级 ${nx[1]}`:'最高等级！';
+  $('rkBar').style.width=nx?((db.xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)+'%':'100%';
+  const d=$('days');d.innerHTML='';
+  for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=dkey(x),v=db.days[k];
+    const el=document.createElement('i');el.title=k;if(v&&v.ok)el.className='ok';else if(v&&(v.fix||v.build||v.write))el.className='try';if(i===0)el.classList.add('now');d.appendChild(el)}
+  const n=[t.fix,t.build,t.write].filter(Boolean).length;
+  $('todayMsg').className='today '+(t.ok?'ok':'no');
+  $('todayMsg').textContent=t.ok?`✅ 今天达标！+${t.xp} XP　XP 加成 ×${mult().toFixed(1)}`:`今天完成 ${n} / 3 关　XP 加成 ×${mult().toFixed(1)}`;
+  [['tFix',t.fix],['tBuild',t.build],['tWrite',t.write]].forEach(([id,ok])=>{$(id).classList.toggle('done',ok);$(id).querySelector('.st').textContent=ok?'✓ 完成':'开始'});
+  $('tWriteSub').textContent=`写 ${ST.words} 词以上，${ST.min} 分钟内写完有 ⚡ 奖励`;
+  $('extra').classList.toggle('hide',!t.ok);
+}
+function checkDay(){const t=day(today());
+  if(!t.ok&&t.fix&&t.build&&t.write){t.ok=true;const b=addXP(50);save();return b}return 0}
+
+/* ================= GAME: 找错 + 拼句 ================= */
+let G=null;
+function startGame(kind,extra){
+  const t=day(today());const salt=extra?'x'+(++t.round):'';save();
+  const items=kind==='fix'?slice(FIXES,'fix'+salt,8,DAYNO):slice(BUILDS,'build'+salt,5,DAYNO);
+  G={kind,items,i:0,hearts:3,score:0,combo:0,extra,miss:0};
+  $('gTitle').textContent=kind==='fix'?'🕵️ 找错侦探':'🧩 拼句大师';
+  show('game');next();
+}
+function hud(){$('hearts').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(3-G.hearts);$('gScore').textContent=G.score;
+  $('gProg').style.width=(G.i/G.items.length*100)+'%'}
+function good(pts){G.combo++;const m=G.combo>=3?2:1;G.score+=pts*m;beep('ok');
+  if(m>1){$('combo').textContent=`🔥 Combo ×${m}`;$('combo').classList.remove('pop');void $('combo').offsetWidth;$('combo').classList.add('pop')}else $('combo').textContent='';hud()}
+function bad(el){G.combo=0;G.hearts--;G.miss++;$('combo').textContent='';beep('bad');hud();
+  if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+  if(G.hearts<=0){setTimeout(lose,700);return true}return false}
+function next(){
+  $('gNext').classList.add('hide');hud();
+  if(G.i>=G.items.length)return winGame();
+  (G.kind==='fix'?fixItem:buildItem)(G.items[G.i]);
+}
+$('gNext').onclick=()=>{G.i++;next()};
+function tok(s){return s.match(/[A-Za-z0-9'’%-]+|[^\sA-Za-z0-9'’%-]/g)||[]}
+function fixItem(it){
+  const [sent,right,w1,w2,why]=it;
+  const m=sent.match(/^(.*)\[(.*)\](.*)$/);
+  const parts=[...tok(m[1]).map(t=>[t,0]),[m[2],1],...tok(m[3]).map(t=>[t,0])].filter(p=>p[0].trim()!=='' );
+  $('gBody').innerHTML=`<p class="q">第 ${G.i+1} 句：点出<b>错的地方</b> 👇</p><div class="sent" id="sent"></div><div id="fixOpts"></div>`;
+  const box=$('sent');
+  parts.forEach(([t,isErr])=>{const b=document.createElement('button');const p=/^[^A-Za-z0-9]/.test(t.trim());
+    b.textContent=t.trim();if(p)b.className='p';b.dataset.e=isErr;
+    if(!isErr&&b.textContent.length===0)return;box.appendChild(b);box.appendChild(document.createTextNode(p?'':' '))});
+  let tries=0;
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('nope'))return;
+    if(b.dataset.e==='1'){b.classList.add('hit');box.classList.add('lock');good(tries?3:5);pickFix(b)}
+    else{b.classList.add('nope');tries++;if(bad(b))return;
+      if(tries>=2){const h=box.querySelector('[data-e="1"]');h.classList.add('hit');box.classList.add('lock');pickFix(h,true)}}};
+  function pickFix(b,shown){
+    $('fixOpts').innerHTML=`<p class="q">${shown?'错在这里 👆 ':''}改成什么？</p><div class="opts">${shuffle([right,w1,w2]).map(o=>`<button data-o="${esc(o)}">${esc(o.trim()||'（删掉）')}</button>`).join('')}</div>`;
+    $('fixOpts').querySelector('.opts').onclick=e=>{const o=e.target.closest('button');if(!o)return;
+      const all=[...$('fixOpts').querySelectorAll('button')];all.forEach(x=>x.disabled=true);
+      const ok=o.dataset.o===right;
+      all.forEach(x=>{if(x.dataset.o===right)x.classList.add('right')});
+      if(ok)good(5);else{o.classList.add('wrong');if(bad(o))return}
+      const f=document.createElement('span');f.className='fixed';f.textContent=right.trim()||'∅';
+      b.replaceWith(f);
+      $('fixOpts').insertAdjacentHTML('beforeend',`<div class="why">💡 ${esc(why)}</div>`);
+      $('gNext').classList.remove('hide');$('gNext').focus()};
+  }
+}
+function buildItem(it){
+  const [en,zh]=it;const parts=en.split('/');
+  let order=shuffle(parts.map((_,i)=>i));let guard=0;while(order.every((v,i)=>v===i)&&guard++<9)order=shuffle(order);
+  $('gBody').innerHTML=`<p class="q">第 ${G.i+1} 句：按中文意思，把词块拼成句子</p><div class="zh">${esc(zh)}</div><div class="slot" id="slot"></div><div class="tiles" id="tiles"></div>`;
+  const placed=[];let tries=0;
+  order.forEach(i=>{const b=document.createElement('button');b.className='tile';b.textContent=parts[i];b.dataset.i=i;$('tiles').appendChild(b)});
+  const render=()=>{$('slot').innerHTML='';placed.forEach((i,pos)=>{const b=document.createElement('button');b.className='tile';b.textContent=parts[i];b.dataset.pos=pos;$('slot').appendChild(b)});
+    [...$('tiles').children].forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.i)))};
+  $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b||b.classList.contains('gone')||done)return;placed.push(+b.dataset.i);beep('tap');render();check()};
+  $('slot').onclick=e=>{const b=e.target.closest('.tile');if(!b||done)return;placed.splice(+b.dataset.pos,1);$('slot').classList.remove('bad');render()};
+  let done=false;
+  function check(){if(placed.length<parts.length)return;
+    const got=placed.map(i=>parts[i]).join(' ');
+    if(got===en.split('/').join(' ')){done=true;$('slot').classList.add('good');good(tries?5:10);fin('✅ 漂亮！')}
+    else{tries++;$('slot').classList.add('bad');if(bad($('slot')))return;
+      if(tries>=2){done=true;placed.length=0;parts.forEach((_,i)=>placed.push(i));render();$('slot').classList.remove('bad');fin('正确顺序是这样 👆 读一遍记住它')}}}
+  function fin(msg){$('gBody').insertAdjacentHTML('beforeend',`<div class="why">${msg}</div>`);$('gNext').classList.remove('hide')}
+}
+function lose(){
+  $('gBody').innerHTML=`<div class="lose"><div style="font-size:48px">💔</div><h2>❤️ 用完了</h2><p class="hint">没关系，换一组题马上再来！</p></div>`;
+  $('gNext').classList.add('hide');
+  $('gBody').insertAdjacentHTML('beforeend','<button class="big" id="retry">🔁 再来一次</button>');
+  $('retry').onclick=()=>{const t=day(today());const salt='x'+(++t.round);save();
+    G.items=G.kind==='fix'?slice(FIXES,'fix'+salt,8,DAYNO):slice(BUILDS,'build'+salt,5,DAYNO);Object.assign(G,{i:0,hearts:3,score:0,combo:0,miss:0});$('combo').textContent='';next()};
+}
+function winGame(){
+  const t=day(today());const first=!t[G.kind];
+  const perfect=G.hearts===3&&G.miss===0;
+  let xp=addXP(G.score+(perfect?20:0));
+  if(!G.extra)t[G.kind]=true;save();
+  const chest=checkDay();
+  beep('win');confetti(chest?140:50);
+  const name=G.kind==='fix'?'找错侦探':'拼句大师';
+  $('rTop').innerHTML=`<div class="win"><div class="e">${chest?'🎁':perfect?'🌟':'🎉'}</div><h2>${name} 通关！</h2>
+    <div>${perfect?'零失误！+20 完美奖励 ':''}${G.extra?'（额外一轮）':''}</div>
+    <div class="kv"><div><b>+${xp}</b>XP</div><div><b>${'❤️'.repeat(G.hearts)||'–'}</b>剩余</div><div><b>${streak()}</b>🔥 连续</div></div>
+    ${chest?`<h2 style="margin-top:14px">🎉 今天达标！宝箱 +${chest} XP</h2>`:''}</div>
+    <p class="small" style="text-align:center;margin:8px 0 0">${chest?'截图发给老师 📸':'回首页继续下一关'}</p>`;
+  $('rWrite').classList.add('hide');$('aiCard').classList.add('hide');
+  show('result');
+}
+$('gQuit').onclick=()=>{renderHome();show('home')};
+$('tFix').onclick=()=>startGame('fix');
+$('tBuild').onclick=()=>startGame('build');
+$('extra').onclick=()=>startGame(Math.random()<.5?'fix':'build',true);
+
+/* ================= WRITE ================= */
+let W={},wTick;
+function curPrompt(){const t=day(today());return slice(PROMPTS_L,'prompt',1,DAYNO+t.swap*37)[0]}
+function openWrite(){
+  const t=day(today());const p=curPrompt();
+  const [q,hint,data,links]=p;
+  W={q,links:(links||'').split(',').map(s=>s.trim()).filter(Boolean),start:t.wstart||0};
+  $('wLbl').textContent=`今日一写 · 至少 ${ST.words} 词`;
+  $('wPrompt').textContent=q;$('wHint').textContent=hint||'';
+  $('wData').classList.toggle('hide',!data);$('wData').textContent=(data||'').replace(/;;/g,'\n');
+  $('wChips').innerHTML=W.links.map(l=>`<span>${esc(l)}</span>`).join('');
+  $('wText').value=(db.draft&&db.draft.d===today()&&db.draft.q===q)?db.draft.t:(t.write&&t.essay?t.essay:'');
+  $('wSwap').classList.toggle('hide',t.write);
+  show('write');live();
+  clearInterval(wTick);wTick=setInterval(timer,1000);timer();
+}
+function timer(){if(!W.start){$('wTime').textContent=`⏱ ${ST.min}:00 内有 ⚡`;return}
+  const s=Math.floor((Date.now()-W.start)/1000);const z=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('wTime').textContent=(s<=ST.min*60?'⚡ ':'⏱ ')+z}
+const SUB=/^(when|if|because|although|though|after|before|while|since|as|unless|until|once|whereas|even though|even if)\b/i;
+function checks(text){
+  const out=[];const sents=text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[];
+  sents.forEach(s0=>{const s=s0.trim();if(!s)return;const short=s.length>60?s.slice(0,57)+'…':s;
+    if(/^[a-z]/.test(s))out.push([`句子开头要大写`,short]);
+    if(/^because\b/i.test(s)&&!s.includes(','))out.push([`<b>Because</b> 开头但没有主句，像半句话`,short]);
+    const n=(s.match(/[A-Za-z']+/g)||[]).length;
+    if(n>35)out.push([`这句有 ${n} 个词，太长了，可能是 run-on，拆成两句？`,short]);
+    // comma splice: ", I/he/she/it/we/they/this/there + verb" when the part before the comma is a full clause
+    const cs=s.match(/^(.*?),\s*(i|he|she|it|we|they|you|this|there|my \w+)\s+(am|is|are|was|were|have|has|had|can|will|would|do|does|did|don't|didn't|\w+ed|\w+s)\b/i);
+    if(cs&&!SUB.test(cs[1].trim())&&!/\b(when|if|because|although|after|before|while|since|unless|until|which|who|that)\b/i.test(cs[1])&&(cs[1].match(/[A-Za-z']+/g)||[]).length>=3&&!/^(however|for example|for instance|in addition|overall|moreover|therefore|first|firstly|then|finally|also|in my opinion|as a result|on the other hand|by contrast|in contrast|consequently|nevertheless|furthermore|besides|in conclusion|to sum up|after that|to be honest)$/i.test(cs[1].trim()))
+      out.push([`逗号后面又是一个完整句子？<b>逗号不能连两个句子</b>，用句号或 and/so/but`,short]);
+  });
+  const R=[[/\bi\b(?![''])/,'"我" 要大写 <b>I</b>'],[/\bvery like\b/i,'<b>very like</b> ✗ → really like'],[t=>{const re=/(\w+\s+)?\b(he|she|it|my (?:mum|mother|dad|father|friend|sister|brother)) (have|do|go|like|want|don't|make|live|work|think)\b/ig;let m;while((m=re.exec(t))){if(!/^(does|did|do|can|could|will|would|should|must|may|might|to|let|make|makes|made|help|helps|and|or|if|when)\s+$/i.test(m[1]||''))return m[0].trim()}},'he/she/it 后面动词要加 s（<b>has / does / goes / likes…</b>）'],
+    [/\b(am|is|are) agree\b/i,'<b>am agree</b> ✗ → I agree'],[/\bmore (better|bigger|easier|happier|healthier|cheaper)\b/i,'<b>more + -er</b> 重复了'],[/\bpeople is\b/i,'<b>people is</b> ✗ → people are'],
+    [/\bdiscuss about\b/i,'<b>discuss about</b> ✗ → discuss'],[/\bhomeworks\b/i,'<b>homeworks</b> ✗ → homework'],[/\b(informations|advices|furnitures|knowledges)\b/i,'这个词不可数，不加 s'],
+    [/\balthough\b[^.!?]*,\s*but\b/i,'<b>although … but</b> 不能一起用'],[/\bthere (have|has)\b(?! been)/i,'"有" 用 <b>there is / there are</b>'],[/\bdidn't (went|saw|ate|came|took|got|bought|made|\w+[^e]ed)\b/i,"<b>didn't</b> 后面用原形"],
+    [/\bmore and more\b.*\bmore and more\b/i,'<b>more and more</b> 用了两次，换个说法'],[/\b(in my opinion,? i think)\b/i,'<b>In my opinion, I think</b> 重复了']];
+  R.forEach(([re,msg])=>{const m=typeof re==='function'?re(text):(text.match(re)||[])[0];if(m)out.push([msg,m])});
+  return out;
+}
+function live(){
+  const text=$('wText').value;const words=(text.match(/[A-Za-z][A-Za-z'’-]*/g)||[]).length;
+  const used=W.links.filter(l=>new RegExp('\\b'+l.replace(/ /g,'\\s+')+'\\b','i').test(text));
+  [...$('wChips').children].forEach((c,i)=>c.classList.toggle('on',used.includes(W.links[i])));
+  $('wCount').textContent=`${words} / ${ST.words} 词`;$('wCount').style.color=words>=ST.words?'var(--ok)':'';
+  $('wProg').style.width=Math.min(100,words/ST.words*100)+'%';
+  const c=words>=15?checks(text):[];
+  $('wChecks').innerHTML=words<15?'':c.length?`<p class="lbl" style="margin:6px 0 0">🔍 自查（机器猜的，不一定都对）：</p>`+c.map(([m,s])=>`<div>⚠️ ${m}<br><small><i>${esc(s)}</i></small></div>`).join(''):'<div class="clean">✨ 没发现常见错误，干净！</div>';
+  const need=Math.min(2,W.links.length);
+  const ok=words>=ST.words&&used.length>=need;
+  $('wSubmit').disabled=!ok;
+  $('wSubmit').textContent=ok?'交卷 ✅':words<ST.words?`还差 ${ST.words-words} 词`:`再用上 ${need-used.length} 个连接词`;
+  W.words=words;W.used=used;W.checks=c;
+}
+$('wText').addEventListener('input',()=>{const t=day(today());
+  if(!W.start&&$('wText').value.trim()){W.start=t.wstart=Date.now()}
+  db.draft={d:today(),q:W.q,t:$('wText').value};save();live()});
+$('wText').addEventListener('paste',e=>{e.preventDefault();$('wChecks').insertAdjacentHTML('afterbegin','<div>✋ 这里不能粘贴，请自己打字哦</div>')});
+$('wSwap').onclick=()=>{const t=day(today());t.swap++;t.wstart=0;save();openWrite()};
+$('wQuit').onclick=()=>{clearInterval(wTick);renderHome();show('home')};
+$('tWrite').onclick=openWrite;
+$('wSubmit').onclick=()=>{
+  live();if($('wSubmit').disabled)return;clearInterval(wTick);
+  const t=day(today());const text=$('wText').value.trim();
+  const secs=W.start?Math.round((Date.now()-W.start)/1000):0;const fast=secs&&secs<=ST.min*60;
+  const clean=W.checks.length===0;const again=t.write;
+  let base=30+Math.min(W.words,ST.words*1.5)*0.5+W.used.length*5+(clean?20:0)+(fast?15:0);
+  const xp=again?0:addXP(base);
+  Object.assign(t,{write:true,essay:text,q:W.q,words:W.words,secs,warn:W.checks.length});save();
+  const chest=again?0:checkDay();
+  beep('win');confetti(chest?140:50);
+  const mm=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+  $('rTop').innerHTML=`<div class="win"><div class="e">${chest?'🎁':'✍️'}</div><h2>${again?'已更新':'今日一写 完成！'}</h2>
+    <div>${clean?'✨ 干净提交 +20 ':''}${fast?'⚡ 速度奖励 +15':''}</div>
+    <div class="kv"><div><b>${W.words}</b>词</div><div><b>${secs?mm:'–'}</b>用时</div><div><b>${again?'–':'+'+xp}</b>XP</div></div>
+    ${chest?`<h2 style="margin-top:14px">🎉 今天达标！宝箱 +${chest} XP</h2>`:''}</div>`;
+  $('rMine').textContent=text;$('rWrite').classList.remove('hide');$('rCopyMsg').textContent='复制后到微信里粘贴给老师';
+  show('result');aiFeedback(text);
+};
+$('rCopy').onclick=async()=>{const t=day(today());
+  const s=`【每日写作】${ST.name||ID} ${today()}\n题目：${t.q}\n${t.words} 词｜用时 ${Math.floor(t.secs/60)} 分 ${t.secs%60} 秒｜自查提示 ${t.warn} 条\n\n${t.essay}`;
+  let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  $('rCopyMsg').textContent=ok?'✅ 已复制！去微信粘贴给老师':'复制不了：长按上面的文字手动复制';};
+$('rHome').onclick=()=>{renderHome();show('home')};
+
+/* ================= AI feedback (same free SiliconFlow key as 每日口语, in ../speak/config.js) ================= */
+const CFG=window.SPEAK_CFG||{};
+const LEVEL_DESC={A:'a beginner (about IELTS band 3-4 / Chinese middle-school level); use very simple English',B:'a pre-intermediate IELTS + HKDSE student (about band 4.5-5)',C:'an intermediate IELTS student (about band 5.5-6)'};
+async function llm(text){
+  const sys=`You are a kind English writing coach for a Chinese student, ${LEVEL_DESC[LV]}.
+The student wrote a short daily practice text for the task below. Be encouraging but honest. Focus on the most useful problems: sentence boundaries (comma splices, run-ons, fragments like a lone "Because..." sentence), verb forms, subject-verb agreement, word forms, articles, plurals, linking words${LV!=='A'?', and for chart/data tasks whether there is a clear overview':''}.
+Reply with JSON only, no markdown, in this shape:
+{"stars":1-3 (3 = very good for their level),
+ ${LV!=='A'?'"band":"estimated IELTS writing band for this text, e.g. 5.0",':''}
+ "praise_zh":"一句具体的表扬",
+ "fixes":[{"wrong":"short quote of their mistake","right":"corrected","why_zh":"不超过15字的原因"}] (3-6 most important; quote exactly),
+ "upgrades":[{"plain":"a simple word/phrase they used","better":"a stronger alternative"}] (2-3),
+ "better":"their text rewritten correctly and a little better, keeping their ideas and roughly the same length",
+ "next_zh":"下次写作要注意的一件事（一句话）"}`;
+  for(const m of (CFG.llmModels||[])){
+    const body={model:m,messages:[{role:'system',content:sys},{role:'user',content:'Task: '+W.q+'\n\nStudent text:\n'+text}],temperature:0.3,max_tokens:1800};
+    if(/Qwen3/.test(m))body.enable_thinking=false;
+    for(let i=0;i<3;i++){
+      let r;try{r=await fetch(CFG.llmUrl,{method:'POST',headers:{Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){break}
+      if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,3000*(i+1)));continue}
+      if(!r.ok)break;
+      const j=await r.json();let c=(j.choices&&j.choices[0].message.content)||'';
+      c=c.replace(/<think>[\s\S]*?<\/think>/,'');
+      try{return JSON.parse(c.slice(c.indexOf('{'),c.lastIndexOf('}')+1))}catch(e){break}
+    }
+  }
+  throw new Error('busy');
+}
+async function aiFeedback(text){
+  if(!CFG.key||!CFG.llmUrl){$('aiCard').classList.add('hide');return}
+  $('aiCard').classList.remove('hide');const box=$('aiBody');
+  box.innerHTML='<p class="hint">⏳ 正在看你写的，大约 10–30 秒…</p>';
+  let f;try{f=await llm(text)}catch(e){box.innerHTML='<p class="hint">批改服务这会儿太忙，先把作文发给老师吧。</p>';return}
+  const A=x=>Array.isArray(x)?x:[];let h='';
+  const s=Math.max(1,Math.min(3,+f.stars||1));
+  h+=`<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>`;
+  if(f.band&&LV!=='A')h+=`<p class="small" style="text-align:center;margin:0">估计雅思写作 ${esc(f.band)}（仅供参考）</p>`;
+  if(f.praise_zh)h+=`<div class="praise">👍 ${esc(f.praise_zh)}</div>`;
+  if(A(f.fixes).length)h+=`<h3>✏️ 改一改</h3><table class="fx">${A(f.fixes).map(x=>`<tr><td><span class="w">${esc(x.wrong||'')}</span><br><span class="r">${esc(x.right||'')}</span><br><small>${esc(x.why_zh||'')}</small></td></tr>`).join('')}</table>`;
+  if(A(f.upgrades).length)h+=`<h3>🚀 词汇升级</h3><table class="fx">${A(f.upgrades).map(x=>`<tr><td>${esc(x.plain||'')} → <span class="r">${esc(x.better||'')}</span></td></tr>`).join('')}</table>`;
+  if(f.better)h+=`<details style="margin-top:12px"><summary>✨ 看看升级版（先自己改，再点开对照）</summary><div class="tidy">${esc(f.better)}</div></details>`;
+  if(f.next_zh)h+=`<h3>🎯 下次注意</h3><p style="margin:0">${esc(f.next_zh)}</p>`;
+  h+='<p class="small" style="margin-top:8px">机器批改仅供参考，以老师批改为准。</p>';
+  box.innerHTML=h;
+  const t=day(today());t.stars=s;save();
+}
+
+window.addEventListener('hashchange',()=>location.reload());
+renderHome();
+</script>
+</body>
+</html>
