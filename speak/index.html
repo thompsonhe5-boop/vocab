@@ -155,7 +155,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
     <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/></svg>
     <div class="mid"><div class="t" id="clock">3:00</div><div class="s" id="clockSub">还剩</div></div>
   </div>
-  <div class="msg" id="runMsg">先安静 1 秒…</div>
+  <div class="msg" id="runMsg">开口说吧 🎙️</div>
   <div class="meter" id="meter"></div>
   <div class="pause"><i id="pauseBar"></i></div>
   <div class="plbl"><span>停顿</span><span id="pauseTxt">0.0 秒</span></div>
@@ -354,7 +354,7 @@ function pickTopic(step){
 
 /* ---------- audio / voice detection ---------- */
 let stream,ctx,an,buf,rec,chunks=[],tick,wake,sr,srOn=false,transcript='',interim='';
-let phase='idle',calib=[],thr=-50,startAt=0,lastVoice=0,calibEnd=0,voiceFrames=0;
+let hist=[],srcStream=null,phase='idle',floor=-65,thr=-50,startAt=0,lastVoice=0,calibEnd=0,voiceFrames=0;
 const BARS=16;
 $('meter').innerHTML='<i></i>'.repeat(BARS);
 const meterEls=[...$('meter').children];
@@ -364,19 +364,25 @@ function show(id){['home','run','done'].forEach(x=>$(x).classList.toggle('hide',
 
 async function start(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('这个浏览器不能用麦克风。微信里请点右上角「…」→「在浏览器打开」。');return}
+  // create/resume audio synchronously inside the tap, before any await (browsers only allow it then)
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!ctx||ctx.state==='closed'){ctx=new AC();srcStream=null}
+  const resumed=ctx.resume();
   try{
-    if(!stream||!stream.active) stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(!stream||!stream.active||stream.getAudioTracks().every(t=>t.readyState!=='live')){
+      if(stream)stream.getTracks().forEach(t=>t.stop());
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    }
   }catch(e){alert('没有拿到麦克风权限。请允许使用麦克风后再试（微信里可以「在浏览器打开」）。');return}
-  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();
-    const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize)}
-  if(ctx.state!=='running') await ctx.resume();
+  if(srcStream!==stream){const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize);srcStream=stream}
+  try{await Promise.race([resumed,new Promise(r=>setTimeout(r,800))])}catch(e){}
   try{wake=navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
   $('runTopic').textContent=$('topic').textContent;
   $('failBox').classList.add('hide');$('stopBtn').classList.remove('hide');
   transcript='';interim='';$('cap').innerHTML='';$('cap').classList.toggle('hide',!(db.cap&&SR));
   setClock(GOAL);setPause(0);
-  phase='calib';calib=[];calibEnd=performance.now()+900;
-  $('runMsg').textContent='先安静 1 秒…';$('runMsg').style.color='';
+  phase='wait';voiceFrames=0;hist=[];floor=-65;$('clockSub').textContent='等你开口';
+  $('runMsg').textContent='开口说吧 🎙️ 计时会自动开始';$('runMsg').style.color='';
   show('run');
   clearInterval(tick);tick=setInterval(loop,50);
 }
@@ -392,20 +398,19 @@ function setPause(p){const r=Math.min(1,p/MAXPAUSE);$('pauseBar').style.width=(r
   $('pauseBar').style.background=r<.5?'var(--ok)':r<.8?'var(--warn)':'var(--bad)';$('pauseTxt').textContent=p.toFixed(1)+' / '+MAXPAUSE+' 秒'}
 
 function loop(){
+  if(ctx.state!=='running'){ctx.resume();if(phase==='wait')$('runMsg').textContent='👆 点一下屏幕，再开口说';return}
   const now=performance.now(),db_=level();
   // meter
   const lv=Math.max(0,Math.min(1,(db_-thr+12)/30));
   meterEls.forEach((el,i)=>{const on=i/BARS<lv;el.classList.toggle('on',on);el.style.height=(6+(on?28*Math.min(1,lv*1.3-i/BARS/2):0))+'px'});
-  if(phase==='calib'){
-    calib.push(db_);
-    if(now>=calibEnd){
-      calib.sort((a,b)=>a-b);const floor=calib[Math.floor(calib.length*.5)]||-70;
-      thr=Math.max(floor+10,-58)-db.sens*1.5;  // sens>0 = more sensitive
-      phase='wait';$('runMsg').textContent='好了，开口说吧 🎙️';$('clockSub').textContent='等你开口';
-    }
-    return;
-  }
+  // adaptive noise floor (below);
+  // threshold is clamped so a noisy start (or talking straight away) can't push it above normal speech
+  const base=Math.min(Math.max(floor+9,-60),-44);
+  thr=base-db.sens*1.5;                       // sens>0 = more sensitive
   const voiced=db_>thr;
+  // noise floor = 10th percentile of the last 4 s (speech always has dips between words)
+  hist.push(db_);if(hist.length>80)hist.shift();
+  if(hist.length>=10){const h=[...hist].sort((x,y)=>x-y);floor=h[Math.floor(h.length*.1)]}
   if(phase==='wait'){
     if(voiced){voiceFrames++; if(voiceFrames>=3){begin(now)}} else voiceFrames=0;
     return;
@@ -592,6 +597,7 @@ async function aiFeedback(blob){
 $('aiBody').onclick=e=>{const b=e.target.closest('button[data-say]');if(b)say(b.dataset.say)};
 
 /* ---------- wiring ---------- */
+document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()});
 $('startBtn').onclick=start;$('againBtn').onclick=start;
 $('stopBtn').onclick=()=>fail(phase==='go'?'提前停下了':'还没开始');
 $('homeBtn').onclick=$('doneHome').onclick=()=>{phase='idle';clearInterval(tick);renderLevels();renderHome();show('home')};
