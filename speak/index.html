@@ -76,6 +76,15 @@ audio{width:100%;margin-top:10px}
 .set{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}
 .set input[type=range]{flex:1}
 .hide{display:none!important}
+.fx{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+.fx td{padding:7px 6px;border-top:1px dashed var(--line);vertical-align:top}
+.fx .w{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.fx .r{color:var(--ok);font-weight:700}
+.fx small{color:var(--mute)}
+.pr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.pr button{flex:none;background:var(--blue);color:#fff;border-radius:20px;padding:4px 12px;font-weight:700}
+.praise{background:var(--okbg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15px}
+h3{font-size:16px;margin:14px 0 4px}
 details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -171,6 +180,11 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
     <p class="small" id="saveHint">保存不了？在微信里点「…」→「在浏览器打开」再试；或者直接用微信语音把同样的内容发给老师。</p>
   </div>
 
+  <div class="card hide" id="aiCard">
+    <h2>🧑‍🏫 老师助手的反馈</h2>
+    <div id="aiBody"><p class="hint" id="aiWait">⏳ 正在听你刚才说的内容，大约 10–30 秒…</p></div>
+  </div>
+
   <div class="card hide" id="fbCard">
     <h2>📝 你说了什么（自动整理）</h2>
     <div class="note hide" id="listWarn">听起来有点像在<b>念单词</b>。下次试着说完整一点：<i>I like… because… / Yesterday I… / I think…</i></div>
@@ -186,6 +200,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </section>
 </main>
 
+<script src="config.js"></script>
 <script>
 /* ---------- students & topics ---------- */
 const STUDENTS={
@@ -415,6 +430,7 @@ async function win(el){
   else{$('saveRec').classList.add('hide');$('player').classList.add('hide');$('saveHint').textContent='这个浏览器不能录音。请用微信语音把今天说的内容发给老师。'}
   feedback();
   show('done');
+  aiFeedback(blob);
 }
 
 /* ---------- optional live captions (Web Speech; only where it works) ---------- */
@@ -430,7 +446,7 @@ function srStart(){
   }catch(e){srOn=false}
 }
 function srStop(){srOn=false;try{sr&&sr.stop()}catch(e){}; if(interim){transcript+=interim+' ';interim=''}}
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- after-talk tidy-up (needs captions) ---------- */
 function feedback(){
@@ -459,6 +475,90 @@ $('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   [...$('words').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
   const w=b.dataset.w;au.src='https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w);
   au.play().catch(()=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}})};
+
+
+/* ---------- AI feedback: SenseVoice (speech->text) + GLM (tidy/correct) ---------- */
+const CFG=window.SPEAK_CFG||{};
+async function toWav(blob){ // decode whatever the phone recorded, resample to 16 kHz mono WAV
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ab=await blob.arrayBuffer();
+  const dec=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const n=Math.ceil(dec.duration*16000),off=new OAC(1,n,16000);
+  const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();
+  const r=await new Promise((ok,no)=>{off.oncomplete=e=>ok(e.renderedBuffer);const p=off.startRendering();if(p&&p.then)p.then(ok,no)});
+  const d=r.getChannelData(0),out=new DataView(new ArrayBuffer(44+d.length*2));
+  const W=(o,t)=>{for(let i=0;i<t.length;i++)out.setUint8(o+i,t.charCodeAt(i))};
+  W(0,'RIFF');out.setUint32(4,36+d.length*2,true);W(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+  out.setUint32(24,16000,true);out.setUint32(28,32000,true);out.setUint16(32,2,true);out.setUint16(34,16,true);W(36,'data');out.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
+  return new Blob([out],{type:'audio/wav'});
+}
+async function asr(blob){
+  let file=blob,name='talk.'+(/mp4|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm');
+  try{file=await toWav(blob);name='talk.wav'}catch(e){}
+  const fd=new FormData();fd.append('model',CFG.asrModel);fd.append('file',file,name);
+  const r=await fetch(CFG.asrUrl,{method:'POST',headers:{Authorization:'Bearer '+CFG.key},body:fd});
+  if(!r.ok)throw new Error('asr '+r.status);
+  const j=await r.json();
+  return (j.text||'').replace(/<\|[^|]*\|>/g,' ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,' ').replace(/\s+/g,' ').trim();
+}
+const LEVEL_DESC={A:'a beginner (about IELTS band 3-4 / Chinese middle-school level); use very simple English in corrections',B:'a pre-intermediate IELTS + HKDSE student (about band 4.5-5)',C:'an intermediate IELTS student (about band 5.5-6)'};
+async function llm(text){
+  const sys=`You are a kind English speaking coach for a Chinese student, ${LEVEL_DESC[ST.lv]}.
+The student just spoke English nonstop for 3 minutes on any topic. Below is an automatic speech-to-text transcript, so some odd words may be the machine mishearing an unclear pronunciation.
+Be lenient and encouraging. Fragments are fine; only flag real problems. Reply with JSON only, no markdown, in this shape:
+{"summary_zh":"1-2 句中文：他/她主要说了什么",
+ "is_sentences":true/false (false only if it was mostly isolated words or a word list, not sentences),
+ "tidy":["their own ideas rewritten as 4-8 short, correct, natural English sentences, keeping their words where possible"],
+ "fixes":[{"said":"what they said (short quote)","better":"corrected version","why_zh":"不超过15字的原因"}] (3-5 most useful grammar/word-choice fixes),
+ "pron":[{"word":"an English word","tip_zh":"不超过20字的发音提示，例如重音在哪、th/v/r 怎么发、词尾辅音别吞"}] (3-5 words: words the transcript suggests were unclear or misheard, else words they used that Chinese learners commonly mispronounce),
+ "praise_zh":"一句具体的表扬",
+ "next_zh":"下次可以试试的一件小事（一句话）"}`;
+  const models=CFG.llmModels||[];
+  for(const m of models){
+    const body={model:m,messages:[{role:'system',content:sys},{role:'user',content:'Topic shown (optional): '+$('runTopic').textContent+'\nTranscript:\n'+text}],temperature:0.3,max_tokens:1500};
+    if(/Qwen3/.test(m))body.enable_thinking=false;
+    for(let i=0;i<3;i++){
+      const r=await fetch(CFG.llmUrl,{method:'POST',headers:{Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,3000*(i+1)));continue}
+      if(!r.ok)break;   // model not available / not free: try the next one
+      const j=await r.json();let c=(j.choices&&j.choices[0].message.content)||'';
+      c=c.replace(/<think>[\s\S]*?<\/think>/,'');
+      try{return JSON.parse(c.slice(c.indexOf('{'),c.lastIndexOf('}')+1))}catch(e){break}
+    }
+  }
+  throw new Error('llm busy');
+}
+const say=w=>{au.src='https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w);
+  au.play().catch(()=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}})};
+async function aiFeedback(blob){
+  if(!blob||!CFG.key)return;
+  const box=$('aiBody');$('aiCard').classList.remove('hide');
+  box.innerHTML='<p class="hint">⏳ 正在听你刚才说的内容，大约 10–30 秒…</p>';
+  let text;
+  try{text=await asr(blob)}catch(e){box.innerHTML='<p class="hint">这次没能自动转成文字（网络不好？）。录音照样发给老师就行。</p>';return}
+  if(!text){box.innerHTML='<p class="hint">没听清内容。录音照样发给老师就行。</p>';return}
+  transcript=text;feedback();   // local stats + tap-to-hear words
+  const t=day(today());t.words=text.split(/\s+/).length;save();
+  const raw=`<details><summary>机器听到的原话（${t.words} 个词）</summary><p class="small">${esc(text)}</p></details>`;
+    box.innerHTML='<p class="hint">⏳ 正在帮你整理和纠错…</p>'+raw;
+  let f;
+  try{f=await llm(text)}catch(e){box.innerHTML='<p class="hint">整理服务这会儿太忙，下面是机器听到的原话。</p>'+raw;return}
+  const A=x=>Array.isArray(x)?x:[];
+  let h='';
+  if(f.praise_zh)h+=`<div class="praise">👍 ${esc(f.praise_zh)}</div>`;
+  if(f.is_sentences===false)h+=`<div class="note">这次听起来像在<b>念单词</b>。要说<b>句子</b>哦：<i>I like… because… / Yesterday I… / I think…</i></div>`;
+  if(f.summary_zh)h+=`<h3>你说了什么</h3><p style="margin:0">${esc(f.summary_zh)}</p>`;
+  if(A(f.tidy).length)h+=`<h3>✨ 整理后可以这样说</h3><div class="tidy">${A(f.tidy).map(esc).join(' ')}</div>`;
+  if(A(f.fixes).length)h+=`<h3>✏️ 改一改</h3><table class="fx">${A(f.fixes).map(x=>`<tr><td><span class="w">${esc(x.said||'')}</span><br><span class="r">${esc(x.better||'')}</span><br><small>${esc(x.why_zh||'')}</small></td></tr>`).join('')}</table>`;
+  if(A(f.pron).length)h+=`<h3>🔊 发音注意</h3>${A(f.pron).map(x=>`<div class="pr"><button data-say="${esc(x.word||'')}">▶ ${esc(x.word||'')}</button><span>${esc(x.tip_zh||'')}</span></div>`).join('')}`;
+  if(f.next_zh)h+=`<h3>🎯 下次试试</h3><p style="margin:0">${esc(f.next_zh)}</p>`;
+  h+=raw+'<p class="small" style="margin-top:8px">机器反馈仅供参考，老师听录音后会再纠正。</p>';
+  box.innerHTML=h;$('fbCard').classList.add('hide');
+  if(f.is_sentences===false){t.wordlist=true;save()}
+}
+$('aiBody').onclick=e=>{const b=e.target.closest('button[data-say]');if(b)say(b.dataset.say)};
 
 /* ---------- wiring ---------- */
 $('startBtn').onclick=start;$('againBtn').onclick=start;
