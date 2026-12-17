@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>每日口语 3 分钟 Speak Daily</title>
+<title>每日口语打卡 Speak Daily</title>
 <style>
 /* Same family as 单词抽背 / 每周检测: ink blue band, white cards, coral accent; system fonts only (works in China) */
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10131c);--card:light-dark(#fff,#1b2030);--ink:light-dark(#18202f,#eef1f7);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#e6e1d6,#2b3247);--blue:#2443d6;--blue2:light-dark(#e9edff,#1e2748);--coral:#ff6a3d;--ok:#16a34a;--okbg:light-dark(#e8f8ee,#12301f);--bad:#e5484d;--badbg:light-dark(#fdecec,#3a1719);--warn:#f59e0b}
@@ -85,12 +85,18 @@ audio{width:100%;margin-top:10px}
 .pr button{flex:none;background:var(--blue);color:#fff;border-radius:20px;padding:4px 12px;font-weight:700}
 .praise{background:var(--okbg);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15px}
 h3{font-size:16px;margin:14px 0 4px}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.lv{border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;line-height:1.35;position:relative}
+.lv b{display:block;font-size:16px}.lv small{color:var(--mute);font-size:12.5px}
+.lv.on{border-color:var(--coral);background:light-dark(#fff3ee,#33201a)}
+.lv.lock{opacity:.45}
+.lv .tag{position:absolute;top:6px;right:8px;font-size:12px}
 details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>🎙️ 每日口语 3 分钟</h1>
+  <h1>🎙️ 每日口语打卡</h1>
   <p id="who">Speak English for 3 minutes, every day.</p>
 </header>
 <main class="wrap">
@@ -108,6 +114,12 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
   </div>
 
   <div class="card">
+    <h2>选难度</h2>
+    <div class="lvs" id="lvs"></div>
+    <p class="small" id="lvNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="card">
     <p class="lbl">今天说什么？（可以照这个说，也可以随便说）</p>
     <div class="topic" id="topic">…</div>
     <p class="hint" id="topicHint"></p>
@@ -120,8 +132,9 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
   <div class="card">
     <h2>规则</h2>
     <ul class="rules">
-      <li>连续说满 <b>3 分钟</b> = 今天达标 ✅</li>
-      <li>中间停顿 <b>超过 3 秒</b>，或者提前停下 → <b>从头再来</b></li>
+      <li>选一个难度，连续说满规定时间 = 今天达标 ✅</li>
+      <li>中间停顿超过规定秒数，或者提前停下 → <b>从头再来</b></li>
+      <li>同一难度在 <b>3 天</b>里达标，就解锁下一级 🔓</li>
       <li>说什么都可以，但要说<b>句子</b>（不完整也没关系），不能只念单词</li>
       <li>卡住了？说 "Let me think… / The thing is… / I mean…" 也算在说</li>
       <li>达标后：<b>保存录音发给老师</b>，老师帮你整理内容、纠正发音</li>
@@ -145,7 +158,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
   <div class="msg" id="runMsg">先安静 1 秒…</div>
   <div class="meter" id="meter"></div>
   <div class="pause"><i id="pauseBar"></i></div>
-  <div class="plbl"><span>停顿</span><span id="pauseTxt">0.0 / 3 秒</span></div>
+  <div class="plbl"><span>停顿</span><span id="pauseTxt">0.0 秒</span></div>
   <div class="topic" id="runTopic" style="font-size:16px;margin-top:12px"></div>
   <div class="cap hide" id="cap"></div>
   <div id="failBox" class="hide">
@@ -282,7 +295,10 @@ const $=id=>document.getElementById(id);
 const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||'').toLowerCase();
 const ST=STUDENTS[ID]||{name:'',lv:'A'};
 const KEY='speak3:'+(ID||'guest');
-const GOAL=180, MAXPAUSE=3.0;
+// difficulty ladder (Thompson 12-17): easy -> hard; unlock next after passing on 3 different days
+const LEVELS=[[60,5],[120,5],[180,5],[60,3],[120,3],[180,3],[300,3]];
+const UNLOCK_DAYS=3, START_LV=1;   // everyone starts with 1 min/5 s and 2 min/5 s open
+let GOAL=180, MAXPAUSE=3.0;
 let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
 db.days=db.days||{}; db.sens=db.sens||0; db.cap=!!db.cap;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
@@ -298,17 +314,31 @@ function streak(){
   return n;
 }
 function renderHome(){
-  $('who').textContent=ST.name?`${ST.name}，今天也开口说 3 分钟吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
+  $('who').textContent=ST.name?`${ST.name}，今天也开口说英语吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
   const t=day(today());
   $('stStreak').textContent=streak();
   $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;
   $('stBest').textContent=fmt(t.best);
   $('todayMsg').className='today '+(t.ok?'ok':'no');
-  $('todayMsg').textContent=t.ok?'✅ 今天已达标！想多练可以再来一次':(t.tries?`今天试了 ${t.tries} 次，最长 ${fmt(t.best)}，加油！`:'今天还没达标');
+  $('todayMsg').textContent=t.ok?`✅ 今天已达标（${lvName(t.lv??0)} · 停顿≤${LEVELS[t.lv??0][1]}秒）！想多练可以再来`:(t.tries?`今天试了 ${t.tries} 次，最长 ${fmt(t.best)}，加油！`:'今天还没达标');
   const box=$('days');box.innerHTML='';
   for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),x=db.days[k];
     const el=document.createElement('i');el.title=k;el.className=(x&&x.ok?'ok':x&&x.tries?'try':'')+(i===0?' now':'');box.appendChild(el)}
 }
+
+/* ---------- levels ---------- */
+db.lvDays=db.lvDays||{};            // level index -> list of dates passed
+const lvName=i=>`${LEVELS[i][0]/60} 分钟`;
+function unlocked(){let u=START_LV;while(u<LEVELS.length-1&&(db.lvDays[u]||[]).length>=UNLOCK_DAYS)u++;return u}
+function setLevel(i){db.lv=i;save();[GOAL,MAXPAUSE]=LEVELS[i];renderLevels()}
+function renderLevels(){
+  const u=unlocked();if(db.lv==null||db.lv>u)db.lv=u;[GOAL,MAXPAUSE]=LEVELS[db.lv];
+  $('lvs').innerHTML=LEVELS.map((L,i)=>{const n=(db.lvDays[i]||[]).length,lock=i>u;
+    return `<button class="lv${i===db.lv?' on':''}${lock?' lock':''}" data-i="${i}" ${lock?'disabled':''}><span class="tag">${lock?'🔒':n>=UNLOCK_DAYS?'⭐':''}</span><b>${lvName(i)}</b><small>停顿 ≤ ${L[1]} 秒 · 第 ${i+1} 级</small></button>`}).join('');
+  const n=(db.lvDays[u]||[]).length;
+  $('lvNote').textContent=u<LEVELS.length-1?`再在「${lvName(u)} · 停顿≤${LEVELS[u][1]}秒」达标 ${Math.max(0,UNLOCK_DAYS-n)} 天，解锁下一级。`:'所有难度都解锁了，挑战最高级吧！';
+}
+$('lvs').onclick=e=>{const b=e.target.closest('button[data-i]');if(b&&!b.disabled)setLevel(+b.dataset.i)};
 
 /* ---------- topics ---------- */
 let topicIdx=-1;
@@ -359,7 +389,7 @@ function level(){
 }
 function setClock(left){$('clock').textContent=fmt(left);arc.style.strokeDashoffset=CIRC*(left/GOAL)}
 function setPause(p){const r=Math.min(1,p/MAXPAUSE);$('pauseBar').style.width=(r*100)+'%';
-  $('pauseBar').style.background=r<.5?'var(--ok)':r<.8?'var(--warn)':'var(--bad)';$('pauseTxt').textContent=p.toFixed(1)+' / 3 秒'}
+  $('pauseBar').style.background=r<.5?'var(--ok)':r<.8?'var(--warn)':'var(--bad)';$('pauseTxt').textContent=p.toFixed(1)+' / '+MAXPAUSE+' 秒'}
 
 function loop(){
   const now=performance.now(),db_=level();
@@ -384,7 +414,7 @@ function loop(){
     if(voiced) lastVoice=now;
     const pause=(now-lastVoice)/1000, el=(now-startAt)/1000;
     setPause(pause);setClock(GOAL-el);
-    if(pause>MAXPAUSE){fail(`停顿超过 3 秒 —— 在 ${fmt(el-pause)} 处断了`);return}
+    if(pause>MAXPAUSE){fail(`停顿超过 ${MAXPAUSE} 秒 —— 在 ${fmt(el-pause)} 处断了`);return}
     if(el>=GOAL){win(el);return}
     $('runMsg').textContent=pause>1.5?'⚠️ 继续说！':el>150?'最后冲刺 💪':el>90?'过半了，保持住！':'很好，继续说…';
     $('runMsg').style.color=pause>1.5?'var(--bad)':'';
@@ -417,16 +447,17 @@ async function fail(text){
 }
 async function win(el){
   phase='done';await stopAll();bestUpdate(GOAL);
-  const t=day(today());t.ok=true;save();
+  const t=day(today());t.ok=true;t.lv=Math.max(t.lv==null?-1:t.lv,db.lv);
+  const L=db.lvDays[db.lv]=db.lvDays[db.lv]||[];if(!L.includes(today()))L.push(today());save();
   if(navigator.vibrate)navigator.vibrate(200);
   const d=new Date();
-  $('winDate').textContent=`${ST.name||''} · ${d.getMonth()+1}月${d.getDate()}日 · 连续说满 3:00`;
+  $('winDate').textContent=`${ST.name||''} · ${d.getMonth()+1}月${d.getDate()}日 · 连续说满 ${fmt(GOAL)}，每次停顿不超过 ${MAXPAUSE} 秒`;
   $('kStreak').textContent=streak();$('kTries').textContent=t.tries;
   // recording
   const blob=chunks.length?new Blob(chunks,{type:chunks[0].type||'audio/webm'}):null;
   if(blob){const url=URL.createObjectURL(blob);$('player').src=url;$('saveRec').href=url;
     const ext=/mp4|aac|m4a/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm';
-    $('saveRec').download=`${ST.name||'speaking'}_${dkey(d)}_3min.${ext}`;$('saveRec').classList.remove('hide');$('player').classList.remove('hide')}
+    $('saveRec').download=`${ST.name||'speaking'}_${dkey(d)}_${Math.round(GOAL/60)}min.${ext}`;$('saveRec').classList.remove('hide');$('player').classList.remove('hide')}
   else{$('saveRec').classList.add('hide');$('player').classList.add('hide');$('saveHint').textContent='这个浏览器不能录音。请用微信语音把今天说的内容发给老师。'}
   feedback();
   show('done');
@@ -563,7 +594,7 @@ $('aiBody').onclick=e=>{const b=e.target.closest('button[data-say]');if(b)say(b.
 /* ---------- wiring ---------- */
 $('startBtn').onclick=start;$('againBtn').onclick=start;
 $('stopBtn').onclick=()=>fail(phase==='go'?'提前停下了':'还没开始');
-$('homeBtn').onclick=$('doneHome').onclick=()=>{phase='idle';clearInterval(tick);renderHome();show('home')};
+$('homeBtn').onclick=$('doneHome').onclick=()=>{phase='idle';clearInterval(tick);renderLevels();renderHome();show('home')};
 $('nextTopic').onclick=()=>pickTopic(1);
 $('sens').value=db.sens;$('sensV').textContent=db.sens;
 $('sens').oninput=e=>{db.sens=+e.target.value;$('sensV').textContent=db.sens;save()};
@@ -571,7 +602,7 @@ if(!SR)$('capRow').classList.add('hide');
 $('capOn').checked=db.cap;$('capOn').onchange=e=>{db.cap=e.target.checked;save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='go')fail('中途切出了页面')});
 window.addEventListener('hashchange',()=>location.reload());
-pickTopic(0);renderHome();
+pickTopic(0);renderLevels();renderHome();
 </script>
 </body>
 </html>
