@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日口语 3 分钟 Speak Daily</title>
+<style>
+/* Same family as 单词抽背 / 每周检测: ink blue band, white cards, coral accent; system fonts only (works in China) */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10131c);--card:light-dark(#fff,#1b2030);--ink:light-dark(#18202f,#eef1f7);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#e6e1d6,#2b3247);--blue:#2443d6;--blue2:light-dark(#e9edff,#1e2748);--coral:#ff6a3d;--ok:#16a34a;--okbg:light-dark(#e8f8ee,#12301f);--bad:#e5484d;--badbg:light-dark(#fdecec,#3a1719);--warn:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--blue);color:#fff;padding:20px max(5vw,16px) 50px}
+.top h1{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.15;font-weight:800}
+.top p{margin:6px 0 0;opacity:.88;font-size:14px}
+.wrap{max-width:620px;margin:-34px auto 40px;padding:0 14px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(20,30,80,.08);padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px}
+h2{font-size:19px;margin:0 0 6px}
+.big{display:block;width:100%;padding:16px;border-radius:14px;background:var(--coral);color:#fff;font-size:18px;font-weight:800;min-height:58px;margin-top:12px}
+.ghost{display:block;width:100%;padding:13px;border-radius:14px;background:var(--blue2);font-weight:600;min-height:48px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--blue2);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.stats small{color:var(--mute);font-size:12px}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:12px}
+.days i{aspect-ratio:1;border-radius:6px;background:var(--line);display:block}
+.days i.ok{background:var(--ok)}
+.days i.try{background:var(--warn);opacity:.6}
+.days i.now{outline:2px solid var(--coral);outline-offset:1px}
+.today{font-weight:800;font-size:15px;padding:8px 12px;border-radius:10px;margin-top:12px;text-align:center}
+.today.ok{background:var(--okbg);color:var(--ok)}
+.today.no{background:var(--blue2)}
+.rules{margin:0;padding-left:20px;font-size:14.5px}
+.rules li{margin:3px 0}
+.topic{font-size:19px;font-weight:700;line-height:1.4;margin:4px 0 8px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:13.5px;background:var(--blue2);border-radius:20px;padding:3px 10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.small{font-size:13px;color:var(--mute)}
+/* practice screen */
+#run{text-align:center}
+.ring{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:6px auto 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t{font-size:clamp(44px,13vw,60px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ring .s{font-size:14px;color:var(--mute);margin-top:6px}
+.msg{font-size:17px;font-weight:700;min-height:28px;margin:6px 0}
+.pause{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.pause i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s linear}
+.plbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meter{display:flex;gap:3px;justify-content:center;align-items:flex-end;height:34px;margin:10px 0}
+.meter i{width:7px;border-radius:4px;background:var(--blue);opacity:.25;height:6px;transition:height .06s}
+.meter i.on{opacity:1}
+.cap{min-height:60px;max-height:130px;overflow:auto;text-align:left;font-size:15px;background:var(--blue2);border-radius:12px;padding:8px 12px;margin-top:10px;color:var(--mute)}
+.cap b{color:var(--ink);font-weight:500}
+.fail{background:var(--badbg);color:var(--bad);border-radius:14px;padding:14px;font-weight:700;margin-top:10px}
+.win{background:var(--okbg);border-radius:18px;padding:18px;text-align:center}
+.win .e{font-size:54px;line-height:1}
+.win h2{color:var(--ok);font-size:24px;margin:8px 0 2px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.kv div{background:var(--card);border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
+.kv b{display:block;font-size:19px;color:var(--ink)}
+audio{width:100%;margin-top:10px}
+.tidy{font-size:16px;line-height:1.75;background:var(--blue2);border-radius:12px;padding:10px 14px;margin:6px 0}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.words button{background:var(--blue2);border-radius:20px;padding:5px 12px;font-size:15px}
+.words button.on{background:var(--blue);color:#fff}
+.note{border-left:4px solid var(--warn);padding:6px 10px;background:light-dark(#fff8e8,#2d2410);border-radius:6px;font-size:14px;margin:8px 0}
+.set{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}
+.set input[type=range]{flex:1}
+.hide{display:none!important}
+details summary{cursor:pointer;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎙️ 每日口语 3 分钟</h1>
+  <p id="who">Speak English for 3 minutes, every day.</p>
+</header>
+<main class="wrap">
+
+<!-- ===== HOME ===== -->
+<section id="home">
+  <div class="card">
+    <div class="stats">
+      <div><b id="stStreak">0</b><small>🔥 连续天数</small></div>
+      <div><b id="stTotal">0</b><small>✅ 累计达标</small></div>
+      <div><b id="stBest">0:00</b><small>⏱ 今天最长</small></div>
+    </div>
+    <div class="days" id="days" aria-label="最近 14 天"></div>
+    <div class="today no" id="todayMsg">今天还没达标</div>
+  </div>
+
+  <div class="card">
+    <p class="lbl">今天说什么？（可以照这个说，也可以随便说）</p>
+    <div class="topic" id="topic">…</div>
+    <p class="hint" id="topicHint"></p>
+    <div class="chips" id="starters"></div>
+    <button class="ghost" id="nextTopic">🔄 换一个话题</button>
+    <button class="big" id="startBtn">▶ 开始说</button>
+    <p class="small" style="text-align:center;margin:8px 0 0">计时从你<b>开口</b>那一刻开始</p>
+  </div>
+
+  <div class="card">
+    <h2>规则</h2>
+    <ul class="rules">
+      <li>连续说满 <b>3 分钟</b> = 今天达标 ✅</li>
+      <li>中间停顿 <b>超过 3 秒</b>，或者提前停下 → <b>从头再来</b></li>
+      <li>说什么都可以，但要说<b>句子</b>（不完整也没关系），不能只念单词</li>
+      <li>卡住了？说 "Let me think… / The thing is… / I mean…" 也算在说</li>
+      <li>达标后：<b>保存录音发给老师</b>，老师帮你整理内容、纠正发音</li>
+    </ul>
+    <details style="margin-top:10px">
+      <summary>⚙️ 设置 / 麦克风有问题？</summary>
+      <div class="set">灵敏度 <input type="range" id="sens" min="-8" max="8" step="1" value="0"> <span id="sensV">0</span></div>
+      <p class="small">家里吵、总被判成"在说话"：往左调。声音小、总被判停顿：往右调。</p>
+      <label class="set" id="capRow"><input type="checkbox" id="capOn"> 实时字幕（部分 iPhone Safari 可用；打开后若总被判停顿，请关掉）</label>
+      <p class="small">微信里打不开麦克风：点右上角「…」→「在浏览器打开」。</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===== RUN ===== -->
+<section id="run" class="card hide">
+  <div class="ring">
+    <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/></svg>
+    <div class="mid"><div class="t" id="clock">3:00</div><div class="s" id="clockSub">还剩</div></div>
+  </div>
+  <div class="msg" id="runMsg">先安静 1 秒…</div>
+  <div class="meter" id="meter"></div>
+  <div class="pause"><i id="pauseBar"></i></div>
+  <div class="plbl"><span>停顿</span><span id="pauseTxt">0.0 / 3 秒</span></div>
+  <div class="topic" id="runTopic" style="font-size:16px;margin-top:12px"></div>
+  <div class="cap hide" id="cap"></div>
+  <div id="failBox" class="hide">
+    <div class="fail" id="failTxt"></div>
+    <button class="big" id="againBtn">🔁 马上重来</button>
+    <button class="ghost" id="homeBtn">回首页</button>
+  </div>
+  <button class="ghost" id="stopBtn">■ 不说了（这次不算）</button>
+</section>
+
+<!-- ===== DONE ===== -->
+<section id="done" class="hide">
+  <div class="card">
+    <div class="win">
+      <div class="e">🎉</div>
+      <h2>今天达标！</h2>
+      <div id="winDate"></div>
+      <div class="kv">
+        <div><b id="kStreak">1</b>连续天数</div>
+        <div><b id="kTries">1</b>今天尝试</div>
+        <div><b id="kWords">–</b>说了多少词</div>
+      </div>
+    </div>
+    <p class="small" style="text-align:center;margin:8px 0 0">截图这张卡片 + 录音一起发给老师</p>
+  </div>
+
+  <div class="card">
+    <h2>🎧 听听自己</h2>
+    <p class="hint">回放一遍，注意自己哪里卡住、哪里读得不顺。</p>
+    <audio id="player" controls></audio>
+    <a class="big" id="saveRec" style="text-align:center;text-decoration:none" download>⬇ 保存录音（发给老师）</a>
+    <p class="small" id="saveHint">保存不了？在微信里点「…」→「在浏览器打开」再试；或者直接用微信语音把同样的内容发给老师。</p>
+  </div>
+
+  <div class="card hide" id="fbCard">
+    <h2>📝 你说了什么（自动整理）</h2>
+    <div class="note hide" id="listWarn">听起来有点像在<b>念单词</b>。下次试着说完整一点：<i>I like… because… / Yesterday I… / I think…</i></div>
+    <div class="tidy" id="tidy"></div>
+    <p class="small" id="tidyStats"></p>
+    <h2 style="margin-top:14px">🔊 这些词再读一遍</h2>
+    <p class="hint">点一下听标准读音，跟着读 3 遍。</p>
+    <div class="words" id="words"></div>
+    <p class="small" style="margin-top:10px">字幕是机器听的，可能不准；老师会听你的录音再给你纠音。</p>
+  </div>
+
+  <button class="ghost" id="doneHome">回首页</button>
+</section>
+</main>
+
+<script>
+/* ---------- students & topics ---------- */
+const STUDENTS={
+  rebecca:{name:'Rebecca',lv:'A'}, xiangxiang:{name:'Xiangxiang',lv:'A'}, lexy:{name:'Lexy',lv:'A'},
+  haily:{name:'Haily',lv:'B'}, jade:{name:'Jade',lv:'C'}
+};
+const TOPICS={
+ A:[
+  ['Talk about your morning today.','What time did you get up? What did you eat? What did you do?'],
+  ['Describe your bedroom.','What is in it? What colour is it? Do you like it?'],
+  ['What did you eat yesterday?','Breakfast, lunch, dinner. Was it good?'],
+  ['Talk about your best friend.','Name, how you met, what you do together.'],
+  ['Your favourite food.','What is it? How do you make it or where do you buy it?'],
+  ['What do you usually do on weekends?','Who with? Where? Why do you like it?'],
+  ['Describe your hometown.','Where is it? Big or small? What is good or bad about it?'],
+  ['A movie or TV show you like.','What happens in it? Who is your favourite person in it?'],
+  ['What do you use your phone for?','Apps, games, chatting, videos… how many hours a day?'],
+  ['Talk about your family.','Who are they? What do they do? What do you do together?'],
+  ['The weather today.','Is it hot or cold? What do you like to do in this weather?'],
+  ['A shop you often go to.','What do you buy there? Why do you like it?'],
+  ['Your dream trip.','Where do you want to go? Who with? What will you do?'],
+  ['What makes you happy?','Small things, big things, people, food…'],
+  ['Your school day or work day.','What do you do in the morning, afternoon and evening?'],
+  ['An animal you like.','What does it look like? Why do you like it?'],
+  ['A song you like.','Who sings it? When do you listen to it? How does it make you feel?'],
+  ['What is in your bag right now?','Take things out one by one and talk about each.'],
+  ['Your last birthday.','What did you do? Who was there? Any presents?'],
+  ['A place in your city you like.','A park, a café, a mall… what do you do there?'],
+  ['What did you do last night?','From dinner to bedtime.'],
+  ['Your favourite season.','Why? What do you do in that season?']
+ ],
+ B:[
+  ['Do you prefer studying at home or in a library? Why?','IELTS Part 1 style: answer, reason, example, then keep going.'],
+  ['Describe a teacher who influenced you.','Who, what subject, what they did, why they mattered.'],
+  ['Talk about how you use social media.','Which apps, how long, good and bad sides.'],
+  ['Describe a place you would like to visit in the future.','Where, why, what you would do there.'],
+  ['Hong Kong vs. your hometown.','Food, transport, people, cost of living.'],
+  ['Describe a time you were very busy.','When, what you had to do, how you felt.'],
+  ['Talk about your favourite subject at school.','Why you like it, how you study it, future plans.'],
+  ['Describe a gift you gave to someone.','Who, what, why, their reaction.'],
+  ['Should students wear school uniforms?','Give both sides, then your opinion.'],
+  ['Describe a book or article you read recently.','What it was about, what you learned.'],
+  ['Talk about a skill you want to learn.','Why, how you would learn it, how long it would take.'],
+  ['Describe your ideal university life.','Where, what you study, clubs, friends.'],
+  ['How do you relax after a stressful day?','Activities, people, places.'],
+  ['Describe a festival in your city.','When, what people do, food, your memories.'],
+  ['Is it better to live in a big city or a small town?','Compare and give examples.'],
+  ['Describe a time you helped someone.','What happened, how you felt afterwards.']
+ ],
+ C:[
+  ['Describe an important decision you made.','Part 2: what, when, why, and how you feel about it now. Then Part 3: do young people make decisions too quickly?'],
+  ['Describe a piece of technology you couldn\'t live without.','Then: has technology made people less sociable?'],
+  ['Describe a person you admire who is not famous.','Then: what qualities make a good role model?'],
+  ['Describe a city you have visited that impressed you.','Then: how will cities change in the next 20 years?'],
+  ['Describe a time you changed your opinion.','Then: why do people find it hard to change their minds?'],
+  ['Should governments spend more on public transport or on roads?','Give both sides, examples, and a clear conclusion.'],
+  ['Describe a goal you are working towards.','Then: is it better to have long-term or short-term goals?'],
+  ['Describe an advertisement you remember.','Then: do adverts have too much influence on children?'],
+  ['Describe a time you learned something from a mistake.','Then: should schools allow students to fail?'],
+  ['Working from home: good or bad for society?','Employees, companies, cities, the environment.'],
+  ['Describe a traditional product from your country.','Then: why do traditions disappear?'],
+  ['Describe a time you had to wait a long time.','Then: are people today less patient than before?'],
+  ['Is it more important to be happy or to be successful?','Define both, give examples, decide.'],
+  ['Describe a website or app you use a lot.','Then: should children\'s screen time be limited by law?'],
+  ['Describe a public place that needs improvement.','Then: who should pay for public facilities?'],
+  ['Describe a time you worked in a team.','Then: are team skills more important than individual skills at work?']
+ ]
+};
+const STARTERS={
+ A:['I think…','because…','For example…','Also…','I really like…','Yesterday I…','Let me think…'],
+ B:['To be honest…','The main reason is…','For instance…','On the other hand…','What I mean is…','Let me think…'],
+ C:['It depends on…','One reason is that…','A good example is…','Having said that…','In the long run…','The way I see it…']
+};
+const FILLERS=new Set(['um','uh','er','erm','ah','hmm','mm','emm','em','eh','uhm','umm']);
+const FUNC=new Set('i you he she it we they me my your his her our their is am are was were be been do does did have has had a an the to of in on at for with and but or so because that this these those there not can will would very really go went like think'.split(' '));
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const ID=(location.hash.slice(1)||new URLSearchParams(location.search).get('s')||'').toLowerCase();
+const ST=STUDENTS[ID]||{name:'',lv:'A'};
+const KEY='speak3:'+(ID||'guest');
+const GOAL=180, MAXPAUSE=3.0;
+let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
+db.days=db.days||{}; db.sens=db.sens||0; db.cap=!!db.cap;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const dkey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>dkey(new Date());
+const day=k=>db.days[k]||(db.days[k]={ok:false,tries:0,best:0});
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+function streak(){
+  let n=0,d=new Date();
+  if(!(db.days[dkey(d)]||{}).ok) d.setDate(d.getDate()-1);
+  while((db.days[dkey(d)]||{}).ok){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function renderHome(){
+  $('who').textContent=ST.name?`${ST.name}，今天也开口说 3 分钟吧！`:'请用老师发给你的链接打开（链接里带你的名字）';
+  const t=day(today());
+  $('stStreak').textContent=streak();
+  $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;
+  $('stBest').textContent=fmt(t.best);
+  $('todayMsg').className='today '+(t.ok?'ok':'no');
+  $('todayMsg').textContent=t.ok?'✅ 今天已达标！想多练可以再来一次':(t.tries?`今天试了 ${t.tries} 次，最长 ${fmt(t.best)}，加油！`:'今天还没达标');
+  const box=$('days');box.innerHTML='';
+  for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),x=db.days[k];
+    const el=document.createElement('i');el.title=k;el.className=(x&&x.ok?'ok':x&&x.tries?'try':'')+(i===0?' now':'');box.appendChild(el)}
+}
+
+/* ---------- topics ---------- */
+let topicIdx=-1;
+function pickTopic(step){
+  const L=TOPICS[ST.lv];
+  if(topicIdx<0){ // a different topic each day, same all day
+    const n=Math.floor(Date.now()/864e5); topicIdx=(n*7+ID.length)%L.length;
+  } else topicIdx=(topicIdx+(step||1))%L.length;
+  $('topic').textContent=L[topicIdx][0];
+  $('topicHint').textContent=L[topicIdx][1];
+  $('starters').innerHTML=STARTERS[ST.lv].map(s=>`<span>${s}</span>`).join('');
+}
+
+/* ---------- audio / voice detection ---------- */
+let stream,ctx,an,buf,rec,chunks=[],tick,wake,sr,srOn=false,transcript='',interim='';
+let phase='idle',calib=[],thr=-50,startAt=0,lastVoice=0,calibEnd=0,voiceFrames=0;
+const BARS=16;
+$('meter').innerHTML='<i></i>'.repeat(BARS);
+const meterEls=[...$('meter').children];
+const arc=$('arc'),CIRC=2*Math.PI*52; arc.style.strokeDasharray=CIRC; arc.style.strokeDashoffset=0;
+
+function show(id){['home','run','done'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
+
+async function start(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('这个浏览器不能用麦克风。微信里请点右上角「…」→「在浏览器打开」。');return}
+  try{
+    if(!stream||!stream.active) stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(e){alert('没有拿到麦克风权限。请允许使用麦克风后再试（微信里可以「在浏览器打开」）。');return}
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();
+    const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize)}
+  if(ctx.state!=='running') await ctx.resume();
+  try{wake=navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
+  $('runTopic').textContent=$('topic').textContent;
+  $('failBox').classList.add('hide');$('stopBtn').classList.remove('hide');
+  transcript='';interim='';$('cap').innerHTML='';$('cap').classList.toggle('hide',!(db.cap&&SR));
+  setClock(GOAL);setPause(0);
+  phase='calib';calib=[];calibEnd=performance.now()+900;
+  $('runMsg').textContent='先安静 1 秒…';$('runMsg').style.color='';
+  show('run');
+  clearInterval(tick);tick=setInterval(loop,50);
+}
+
+function level(){
+  if(an.getFloatTimeDomainData) an.getFloatTimeDomainData(buf);
+  else{const b=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b);for(let i=0;i<b.length;i++)buf[i]=(b[i]-128)/128}
+  let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
+  return 10*Math.log10(s/buf.length+1e-12);
+}
+function setClock(left){$('clock').textContent=fmt(left);arc.style.strokeDashoffset=CIRC*(left/GOAL)}
+function setPause(p){const r=Math.min(1,p/MAXPAUSE);$('pauseBar').style.width=(r*100)+'%';
+  $('pauseBar').style.background=r<.5?'var(--ok)':r<.8?'var(--warn)':'var(--bad)';$('pauseTxt').textContent=p.toFixed(1)+' / 3 秒'}
+
+function loop(){
+  const now=performance.now(),db_=level();
+  // meter
+  const lv=Math.max(0,Math.min(1,(db_-thr+12)/30));
+  meterEls.forEach((el,i)=>{const on=i/BARS<lv;el.classList.toggle('on',on);el.style.height=(6+(on?28*Math.min(1,lv*1.3-i/BARS/2):0))+'px'});
+  if(phase==='calib'){
+    calib.push(db_);
+    if(now>=calibEnd){
+      calib.sort((a,b)=>a-b);const floor=calib[Math.floor(calib.length*.5)]||-70;
+      thr=Math.max(floor+10,-58)-db.sens*1.5;  // sens>0 = more sensitive
+      phase='wait';$('runMsg').textContent='好了，开口说吧 🎙️';$('clockSub').textContent='等你开口';
+    }
+    return;
+  }
+  const voiced=db_>thr;
+  if(phase==='wait'){
+    if(voiced){voiceFrames++; if(voiceFrames>=3){begin(now)}} else voiceFrames=0;
+    return;
+  }
+  if(phase==='go'){
+    if(voiced) lastVoice=now;
+    const pause=(now-lastVoice)/1000, el=(now-startAt)/1000;
+    setPause(pause);setClock(GOAL-el);
+    if(pause>MAXPAUSE){fail(`停顿超过 3 秒 —— 在 ${fmt(el-pause)} 处断了`);return}
+    if(el>=GOAL){win(el);return}
+    $('runMsg').textContent=pause>1.5?'⚠️ 继续说！':el>150?'最后冲刺 💪':el>90?'过半了，保持住！':'很好，继续说…';
+    $('runMsg').style.color=pause>1.5?'var(--bad)':'';
+  }
+}
+function begin(now){
+  phase='go';startAt=now;lastVoice=now;$('clockSub').textContent='还剩';
+  const t=day(today());t.tries++;save();
+  chunks=[];rec=null;
+  if(window.MediaRecorder){try{
+    const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];
+    const mt=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
+    rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.start(1000);
+  }catch(e){rec=null}}
+  if(db.cap&&SR) srStart();
+}
+function stopAll(){
+  clearInterval(tick);srStop();
+  try{wake&&wake.release()}catch(e){}wake=null;
+  return new Promise(res=>{if(rec&&rec.state!=='inactive'){rec.onstop=()=>res();rec.stop()}else res()});
+}
+function bestUpdate(el){const t=day(today());if(el>t.best)t.best=Math.min(GOAL,el);save()}
+async function fail(text){
+  const el=phase==='go'?(performance.now()-startAt)/1000:0;
+  phase='fail';await stopAll();bestUpdate(Math.max(0,el-MAXPAUSE));
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+  $('failTxt').textContent='⏸ '+text+'。没关系，从头再来！';
+  $('failBox').classList.remove('hide');$('stopBtn').classList.add('hide');
+  $('runMsg').textContent='';
+}
+async function win(el){
+  phase='done';await stopAll();bestUpdate(GOAL);
+  const t=day(today());t.ok=true;save();
+  if(navigator.vibrate)navigator.vibrate(200);
+  const d=new Date();
+  $('winDate').textContent=`${ST.name||''} · ${d.getMonth()+1}月${d.getDate()}日 · 连续说满 3:00`;
+  $('kStreak').textContent=streak();$('kTries').textContent=t.tries;
+  // recording
+  const blob=chunks.length?new Blob(chunks,{type:chunks[0].type||'audio/webm'}):null;
+  if(blob){const url=URL.createObjectURL(blob);$('player').src=url;$('saveRec').href=url;
+    const ext=/mp4|aac|m4a/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm';
+    $('saveRec').download=`${ST.name||'speaking'}_${dkey(d)}_3min.${ext}`;$('saveRec').classList.remove('hide');$('player').classList.remove('hide')}
+  else{$('saveRec').classList.add('hide');$('player').classList.add('hide');$('saveHint').textContent='这个浏览器不能录音。请用微信语音把今天说的内容发给老师。'}
+  feedback();
+  show('done');
+}
+
+/* ---------- optional live captions (Web Speech; only where it works) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function srStart(){
+  if(!SR)return;srOn=true;
+  try{sr=new SR();sr.lang='en-US';sr.continuous=true;sr.interimResults=true;
+    sr.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)transcript+=r[0].transcript+' ';else interim+=r[0].transcript}
+      $('cap').innerHTML='<b>'+esc(transcript)+'</b>'+esc(interim);$('cap').scrollTop=1e6};
+    sr.onerror=e=>{if(/not-allowed|service-not-allowed|network|audio-capture/.test(e.error)){srOn=false;$('cap').textContent='（这个浏览器用不了字幕，不影响计时）'}};
+    sr.onend=()=>{if(srOn&&phase==='go'){try{sr.start()}catch(e){}}};
+    sr.start();
+  }catch(e){srOn=false}
+}
+function srStop(){srOn=false;try{sr&&sr.stop()}catch(e){}; if(interim){transcript+=interim+' ';interim=''}}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- after-talk tidy-up (needs captions) ---------- */
+function feedback(){
+  const raw=transcript.trim();
+  if(!raw||raw.split(/\s+/).length<15){$('fbCard').classList.add('hide');$('kWords').textContent='–';return}
+  let w=raw.replace(/[^\w'\s.,?!-]/g,' ').split(/\s+/).filter(Boolean);
+  const total=w.length,fill=w.filter(x=>FILLERS.has(x.toLowerCase().replace(/[.,?!]/g,''))).length;
+  // drop fillers + immediate repeats ("I I think" -> "I think")
+  const out=[];for(const x of w){const k=x.toLowerCase().replace(/[.,?!]/g,'');if(FILLERS.has(k))continue;
+    if(out.length&&out[out.length-1].toLowerCase().replace(/[.,?!]/g,'')===k)continue;out.push(k==='i'?'I':x)}
+  let text=out.join(' ');text=text.charAt(0).toUpperCase()+text.slice(1);
+  text=text.replace(/([.?!]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  $('tidy').textContent=text;
+  const words=out.map(x=>x.toLowerCase().replace(/[.,?!]/g,''));
+  const uniq=new Set(words).size,fr=words.filter(x=>FUNC.has(x)).length/Math.max(1,words.length);
+  $('kWords').textContent=total;
+  $('tidyStats').textContent=`共 ${total} 个词 · 每分钟约 ${Math.round(total/3)} 词 · 用了 ${uniq} 个不同的词`+(fill?` · 嗯/呃 ${fill} 次`:'');
+  $('listWarn').classList.toggle('hide',!(words.length>30&&fr<.22));
+  // words worth re-saying: longer content words, once each, up to 12
+  const pick=[...new Set(words.filter(x=>x.length>=6&&!FUNC.has(x)&&/^[a-z'-]+$/.test(x)))].slice(0,12);
+  $('words').innerHTML=pick.map(x=>`<button data-w="${x}">🔊 ${x}</button>`).join('')||'<span class="small">这次没有特别长的词，下次试着用一些新学的单词！</span>';
+  $('fbCard').classList.remove('hide');
+}
+const au=new Audio();
+$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  [...$('words').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const w=b.dataset.w;au.src='https://dict.youdao.com/dictvoice?type=1&audio='+encodeURIComponent(w);
+  au.play().catch(()=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}})};
+
+/* ---------- wiring ---------- */
+$('startBtn').onclick=start;$('againBtn').onclick=start;
+$('stopBtn').onclick=()=>fail(phase==='go'?'提前停下了':'还没开始');
+$('homeBtn').onclick=$('doneHome').onclick=()=>{phase='idle';clearInterval(tick);renderHome();show('home')};
+$('nextTopic').onclick=()=>pickTopic(1);
+$('sens').value=db.sens;$('sensV').textContent=db.sens;
+$('sens').oninput=e=>{db.sens=+e.target.value;$('sensV').textContent=db.sens;save()};
+if(!SR)$('capRow').classList.add('hide');
+$('capOn').checked=db.cap;$('capOn').onchange=e=>{db.cap=e.target.checked;save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='go')fail('中途切出了页面')});
+window.addEventListener('hashchange',()=>location.reload());
+pickTopic(0);renderHome();
+</script>
+</body>
+</html>
