@@ -216,6 +216,18 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 <script src="config.js"></script>
 <script src="../me.js"></script>
 <script>
+/* 学习日：凌晨 4 点前做的算前一天。12-18 一次性修正：Jade 12-17 半夜做完被记到 12-18 */
+(function(){try{var id='jade',H=location.hash.slice(1).toLowerCase().split(/[?&]/)[0];
+if(H!==id||localStorage.getItem('fix1218:'+id)||Date.now()>Date.parse('2026-12-21T00:00:00Z'))return;
+function mg(b,a){for(var k in a){var x=a[k],y=b[k];if(typeof x==='number')b[k]=(k==='best'||k==='lv')?Math.max(y||0,x):(y||0)+x;else if(typeof x==='boolean')b[k]=!!(y||x);else if(y===undefined)b[k]=x;}return b}
+['speak3:','write1:','listen1:','read1:'].forEach(function(p){var s=JSON.parse(localStorage.getItem(p+id)||'null');if(!s||!s.days||!s.days['2026-12-18'])return;
+var y=s.days['2026-12-17']||{};if(y.ok)return;s.days['2026-12-17']=mg(y,s.days['2026-12-18']);delete s.days['2026-12-18'];
+if(s.lvDays)for(var k in s.lvDays)if(s.lvDays[k].map)s.lvDays[k]=s.lvDays[k].map(function(x){return x==='2026-12-18'?'2026-12-17':x});
+localStorage.setItem(p+id,JSON.stringify(s));});
+var v=JSON.parse(localStorage.getItem('vq_'+id)||'null');if(v&&v.forEach){v.forEach(function(x){if(/^12月18日 0[0-3]:/.test(x.t||''))x.t=x.t.replace('12月18日','12月17日')});localStorage.setItem('vq_'+id,JSON.stringify(v));}
+localStorage.setItem('fix1218:'+id,'1');}catch(e){}})();
+</script>
+<script>
 /* ---------- students & topics ---------- */
 const STUDENTS={
   rebecca:{name:'Rebecca',lv:'A'}, xiangxiang:{name:'Xiangxiang',lv:'A'}, lexy:{name:'Lexy',lv:'A'},
@@ -305,12 +317,12 @@ let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
 db.days=db.days||{}; db.sens=db.sens||0; db.cap=!!db.cap;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const dkey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
-const today=()=>dkey(new Date());
+const sday=()=>new Date(Date.now()-4*36e5); const today=()=>dkey(sday());
 const day=k=>db.days[k]||(db.days[k]={ok:false,tries:0,best:0});
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 function streak(){
-  let n=0,d=new Date();
+  let n=0,d=sday();
   if(!(db.days[dkey(d)]||{}).ok) d.setDate(d.getDate()-1);
   while((db.days[dkey(d)]||{}).ok){n++;d.setDate(d.getDate()-1)}
   return n;
@@ -324,7 +336,7 @@ function renderHome(){
   $('todayMsg').className='today '+(t.ok?'ok':'no');
   $('todayMsg').textContent=t.ok?`✅ 今天已达标（${lvName(t.lv??0)} · 停顿≤${LEVELS[t.lv??0][1]}秒）！想多练可以再来`:(t.tries?`今天试了 ${t.tries} 次，最长 ${fmt(t.best)}，加油！`:'今天还没达标');
   const box=$('days');box.innerHTML='';
-  for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),x=db.days[k];
+  for(let i=13;i>=0;i--){const d=sday();d.setDate(d.getDate()-i);const k=dkey(d),x=db.days[k];
     const el=document.createElement('i');el.title=k;el.className=(x&&x.ok?'ok':x&&x.tries?'try':'')+(i===0?' now':'');box.appendChild(el)}
 }
 

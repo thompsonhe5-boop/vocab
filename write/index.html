@@ -215,6 +215,18 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 <script src="../speak/config.js"></script>
 <script src="../me.js"></script>
 <script>
+/* 学习日：凌晨 4 点前做的算前一天。12-18 一次性修正：Jade 12-17 半夜做完被记到 12-18 */
+(function(){try{var id='jade',H=location.hash.slice(1).toLowerCase().split(/[?&]/)[0];
+if(H!==id||localStorage.getItem('fix1218:'+id)||Date.now()>Date.parse('2026-12-21T00:00:00Z'))return;
+function mg(b,a){for(var k in a){var x=a[k],y=b[k];if(typeof x==='number')b[k]=(k==='best'||k==='lv')?Math.max(y||0,x):(y||0)+x;else if(typeof x==='boolean')b[k]=!!(y||x);else if(y===undefined)b[k]=x;}return b}
+['speak3:','write1:','listen1:','read1:'].forEach(function(p){var s=JSON.parse(localStorage.getItem(p+id)||'null');if(!s||!s.days||!s.days['2026-12-18'])return;
+var y=s.days['2026-12-17']||{};if(y.ok)return;s.days['2026-12-17']=mg(y,s.days['2026-12-18']);delete s.days['2026-12-18'];
+if(s.lvDays)for(var k in s.lvDays)if(s.lvDays[k].map)s.lvDays[k]=s.lvDays[k].map(function(x){return x==='2026-12-18'?'2026-12-17':x});
+localStorage.setItem(p+id,JSON.stringify(s));});
+var v=JSON.parse(localStorage.getItem('vq_'+id)||'null');if(v&&v.forEach){v.forEach(function(x){if(/^12月18日 0[0-3]:/.test(x.t||''))x.t=x.t.replace('12月18日','12月17日')});localStorage.setItem('vq_'+id,JSON.stringify(v));}
+localStorage.setItem('fix1218:'+id,'1');}catch(e){}})();
+</script>
+<script>
 /* ================= CONTENT ================= */
 // students: lv A = beginner, B = mid (IELTS + HKDSE), C = IELTS 5.5-6. words = daily writing target, min = time for the ⚡ speed bonus
 const STUDENTS={
@@ -466,7 +478,7 @@ let db; try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
 db.days=db.days||{}; db.xp=db.xp||0; if(db.snd===undefined)db.snd=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const dkey=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
-const today=()=>dkey(new Date());
+const sday=()=>new Date(Date.now()-4*36e5); const today=()=>dkey(sday());
 const day=k=>db.days[k]||(db.days[k]={fix:false,build:false,write:false,ok:false,xp:0,round:0,swap:0});
 const DAYNO=Math.floor((new Date(today()+'T12:00:00')-new Date('2026-12-01T12:00:00'))/864e5);
 const parse=(s,n)=>s.trim().split('\n').map(l=>l.split('|')).filter(a=>a.length>=n);
@@ -475,7 +487,7 @@ function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCode
 function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // every student walks through the whole bank in their own fixed random order, a new slice each day
 function slice(list,salt,n,k){const p=shuffle(list.map((_,i)=>i),rng(ID+salt));const out=[];for(let i=0;i<n;i++)out.push(list[p[(k*n+i)%p.length]]);return out}
-function streak(){let n=0,d=new Date();if(!(db.days[dkey(d)]||{}).ok)d.setDate(d.getDate()-1);while((db.days[dkey(d)]||{}).ok){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){let n=0,d=sday();if(!(db.days[dkey(d)]||{}).ok)d.setDate(d.getDate()-1);while((db.days[dkey(d)]||{}).ok){n++;d.setDate(d.getDate()-1)}return n}
 const mult=()=>Math.min(2,1+0.1*streak());
 function addXP(n){n=Math.round(n*mult());db.xp+=n;day(today()).xp+=n;save();return n}
 function show(id){['home','game','write','result'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
@@ -511,7 +523,7 @@ function renderHome(){
   $('rkNext').textContent=nx?`还差 ${nx[0]-db.xp} XP 升级 ${nx[1]}`:'最高等级！';
   $('rkBar').style.width=nx?((db.xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)+'%':'100%';
   const d=$('days');d.innerHTML='';
-  for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=dkey(x),v=db.days[k];
+  for(let i=13;i>=0;i--){const x=sday();x.setDate(x.getDate()-i);const k=dkey(x),v=db.days[k];
     const el=document.createElement('i');el.title=k;if(v&&v.ok)el.className='ok';else if(v&&(v.fix||v.build||v.write))el.className='try';if(i===0)el.classList.add('now');d.appendChild(el)}
   const n=[t.fix,t.build,t.write].filter(Boolean).length;
   $('todayMsg').className='today '+(t.ok?'ok':'no');
