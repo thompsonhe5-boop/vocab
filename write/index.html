@@ -219,14 +219,14 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 <script>
 /* 学习日：凌晨 4 点前做的算前一天。12-18 一次性修正：Jade 12-17 半夜做完被记到 12-18 */
 (function(){try{var id='jade',H=location.hash.slice(1).toLowerCase().split(/[?&]/)[0];
-if(H!==id||localStorage.getItem('fix1218:'+id)||Date.now()>Date.parse('2026-12-21T00:00:00Z'))return;
+if(H!==id||localStorage.getItem('fix1218b:'+id)||Date.now()>Date.parse('2026-12-18T16:00:00Z'))return;
 function mg(b,a){for(var k in a){var x=a[k],y=b[k];if(typeof x==='number')b[k]=(k==='best'||k==='lv')?Math.max(y||0,x):(y||0)+x;else if(typeof x==='boolean')b[k]=!!(y||x);else if(y===undefined)b[k]=x;}return b}
 ['speak3:','write1:','listen1:','read1:'].forEach(function(p){var s=JSON.parse(localStorage.getItem(p+id)||'null');if(!s||!s.days||!s.days['2026-12-18'])return;
-var y=s.days['2026-12-17']||{};if(y.ok)return;s.days['2026-12-17']=mg(y,s.days['2026-12-18']);delete s.days['2026-12-18'];
+var y=s.days['2026-12-17']||{},w=y.ok;s.days['2026-12-17']=mg(y,s.days['2026-12-18']);if(w)s.days['2026-12-17'].ok=true;delete s.days['2026-12-18'];
 if(s.lvDays)for(var k in s.lvDays)if(s.lvDays[k].map)s.lvDays[k]=s.lvDays[k].map(function(x){return x==='2026-12-18'?'2026-12-17':x});
 localStorage.setItem(p+id,JSON.stringify(s));});
 var v=JSON.parse(localStorage.getItem('vq_'+id)||'null');if(v&&v.forEach){v.forEach(function(x){if(/^12月18日 0[0-3]:/.test(x.t||''))x.t=x.t.replace('12月18日','12月17日')});localStorage.setItem('vq_'+id,JSON.stringify(v));}
-localStorage.setItem('fix1218:'+id,'1');}catch(e){}})();
+localStorage.setItem('fix1218b:'+id,'1');var h=JSON.parse(localStorage.getItem('hub1:'+id)||'null');if(h&&h.cele){delete h.cele['2026-12-18'];localStorage.setItem('hub1:'+id,JSON.stringify(h));}}catch(e){}})();
 </script>
 <script>
 /* ================= CONTENT ================= */
