@@ -68,8 +68,14 @@ h2{font-size:18px;margin:0 0 8px}
 .spd button.on{background:var(--blue);color:#fff}
 .spd button.on small{color:#dfe5ff}
 .stickers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
-.stickers span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--blue2);border-radius:12px}
-.stickers span.no{filter:grayscale(1) opacity(.25)}
+.stickers span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--blue2);border-radius:12px;color:var(--ink)}
+.stickers span svg{width:86%;height:auto}
+.stickers span.no{background:transparent}
+.rank .badge svg{width:46px;height:auto;display:block}
+.gift .e svg{width:108px;height:auto;filter:drop-shadow(0 6px 10px rgba(90,42,0,.25))}
+.gift .nm{font-weight:800;font-size:17px;margin-top:2px}
+.rar{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:0 6px;border-radius:6px;margin-left:4px;vertical-align:2px}
+.report svg.medal{width:18px;height:auto;vertical-align:-4px}
 .rules{margin:0;padding-left:20px;font-size:14.5px}
 .rules li{margin:3px 0}
 /* game */
@@ -173,6 +179,7 @@ input.ans.bad{border-color:var(--bad);background:var(--badbg)}
 <header class="top"><h1>📖 阅读闯关 Read Up</h1><p id="sub">每天闯几关，读得越来越快</p><button class="mute" id="mute">🔔 音效开</button></header>
 <main class="wrap" id="app"></main>
 <canvas id="confetti"></canvas>
+<script src="../badges.js"></script>
 <script src="../me.js"></script>
 <script>
 /* 学习日：凌晨 4 点前做的算前一天。12-18 一次性修正：Jade 12-17 半夜做完被记到 12-18 */
@@ -202,10 +209,12 @@ const ME = DATA.students[SID] || (window.MEP && MEP.forPage(SID, 'read')) || nul
 if (DATA.students[SID] && window.MEP) MEP.remember(SID, DATA.students[SID].name);
 const T = ME ? DATA.tiers[ME.tier] : null;
 const W = T ? T.worlds : [];
-const RANKS = [[0,'🥉','青铜读者'],[400,'🥈','白银读者'],[1200,'🥇','黄金读者'],[2500,'💎','钻石读者'],[4500,'🚀','星耀读者'],[7500,'👑','王者读者']];
-const STICKERS = ['🍓','🍉','🍍','🥑','🍩','🍪','🧁','🍦','🍿','🥨','🍜','🍣','🥟','🍙','🧋','🌮','🍔','🍕','🥐','🍫','🍭','🍰','🎂','🍡','🥝','🍒','🍑','🥥','🍯','🧇'];
+const RANKS = [[0,BADGES.medal(0),'青铜读者'],[400,BADGES.medal(1),'白银读者'],[1200,BADGES.medal(2),'黄金读者'],[2500,BADGES.medal(3),'钻石读者'],[4500,BADGES.medal(4),'星耀读者'],[7500,BADGES.medal(5),'王者读者']];
+const OLD_STICKERS = ['🍓','🍉','🍍','🥑','🍩','🍪','🧁','🍦','🍿','🥨','🍜','🍣','🥟','🍙','🧋','🌮','🍔','🍕','🥐','🍫','🍭','🍰','🎂','🍡','🥝','🍒','🍑','🥥','🍯','🧇'];
+const STICKERS = [...Array(BADGES.N).keys()];
 const KEY = 'read1:' + SID;
 let S = load();
+S.stickers = [...new Set((S.stickers || []).map(x => typeof x === 'number' ? x : OLD_STICKERS.indexOf(x)).filter(x => x >= 0 && x < BADGES.N))];
 function blank(){ return {xp:0, days:{}, stars:{}, wrong:{}, seen:{}, stickers:[], sound:true}; }
 function load(){ try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { return blank(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
@@ -286,8 +295,8 @@ function home(){
   const wrongN = Object.keys(S.wrong).length;
   $('#app').innerHTML = `
   <div class="card">
-    <div class="rank"><span class="badge">${RANKS[r][1]}</span><div style="flex:1"><b>${RANKS[r][2]}</b> <span class="small">${S.xp} 经验</span>
-      <div class="bar"><i style="width:${pct}%"></i></div><div class="small">${nx ? `再得 ${nx[0] - S.xp} 经验升级 ${nx[1]} ${nx[2]}` : '最高段位！'}</div></div></div>
+    <div class="rank"><span class="badge">${BADGES.medal(r)}</span><div style="flex:1"><b>${RANKS[r][2]}</b> <span class="small">${S.xp} 经验</span>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="small">${nx ? `再得 ${nx[0] - S.xp} 经验升级 ${nx[2]}` : '最高段位！'}</div></div></div>
     <div class="stats"><div><b>${st}🔥</b><small>连续达标天</small></div><div><b>${d.r}/${ME.goal}</b><small>今日过关</small></div><div><b>${d.words || 0}</b><small>今日读了(词)</small></div></div>
     <div class="goal"><div class="small">今日目标：过 ${ME.goal} 关（每关 ≥1⭐）</div><div class="pips">${Array.from({length:ME.goal}, (_, i) => `<i class="${i < d.r ? 'on' : ''}"></i>`).join('')}</div></div>
     <div class="days">${dots.join('')}</div>
@@ -298,7 +307,7 @@ function home(){
   ${W.map((w, wi) => `<div class="card"><div class="world"><span class="em">${w.emoji}</span><div><h3>${esc(w.name)}</h3><p>${esc(w.desc)}${w.kind === 'boss' && totalStars() < 6 ? ` · 🔒 集齐 6⭐ 解锁（现在 ${totalStars()}⭐）` : ''}</p></div></div>
     <div class="lvls">${w.levels.map((l, li) => { const ok = unlocked_(wi, li), s = starsOf(wi, li); return `<button class="lv ${ok ? '' : 'lock'} ${wi === rw && li === rl ? 'rec' : ''}" data-w="${wi}" data-l="${li}" ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}第${li+1}关 · ${esc(l.short)}<span class="st">${'★'.repeat(s)}<s>${'★'.repeat(3-s)}</s></span></button>`; }).join('')}</div>
     <div class="small" style="margin-top:6px">上一关拿到 2⭐ 解锁下一关</div></div>`).join('')}
-  <div class="card"><h2>🎁 美食贴纸册 ${S.stickers.length}/${STICKERS.length}</h2><div class="small">每天达标开一个盲盒，集齐全部！</div><div class="stickers">${STICKERS.map(e => `<span class="${S.stickers.includes(e) ? '' : 'no'}">${e}</span>`).join('')}</div></div>
+  <div class="card"><h2>🏅 勋章墙 ${S.stickers.length}/${STICKERS.length}</h2><div class="small">每天达标开一个勋章盲盒，集齐 30 枚！金边 = 传说，银边 = 稀有</div><div class="stickers">${STICKERS.map(e => S.stickers.includes(e) ? `<span title="${BADGES.name(e)}">${BADGES.badge(e)}</span>` : `<span class="no">${BADGES.badge(e, 0, true)}</span>`).join('')}</div></div>
   <div class="card"><h2>📌 规则</h2><ol class="rules">
     <li>每天过 <b>${ME.goal} 关</b>（每关至少 1⭐）= 今日达标，截图发老师。</li>
     <li>⭐ = 正确率 60%，⭐⭐ = 80%，⭐⭐⭐ = 全对。2⭐ 解锁下一关。</li>
@@ -493,18 +502,18 @@ function endRound(){
     const left = STICKERS.filter(e => !S.stickers.includes(e));
     const e = left.length ? left[Math.floor(Math.random() * left.length)] : STICKERS[Math.floor(Math.random() * STICKERS.length)];
     if (left.length) S.stickers.push(e);
-    gift = `<div class="gift"><div><b>🎉 今日达标！开盲盒</b></div><div class="e">${e}</div><div>${left.length ? '新贴纸已收进贴纸册' : '贴纸已集齐，你太强了'}</div></div>`;
+    gift = `<div class="gift"><div><b>🎉 今日达标！开勋章盲盒</b></div><div class="e">${BADGES.badge(e)}</div><div class="nm">${BADGES.name(e)}${BADGES.rarityTag(e)}</div><div>${left.length ? '已收进勋章墙' : '30 枚勋章已集齐，你太强了'}</div></div>`;
   }
   save();
   const after = rankOf(S.xp), st = streak();
-  const report = d.ok ? `<div class="report"><h3>📋 今日战报（截图发老师）</h3><div>${esc(ME.name)} · ${today()}</div><div>过关 <b>${d.r}</b> 关 · 正确率 <b>${d.total ? Math.round(d.right / d.total * 100) : 0}%</b> · 读了 <b>${d.words || 0}</b> 词</div><div>今日经验 <b>${d.xp}</b> · 连续达标 <b>${st}</b> 天 🔥 · ${RANKS[after][1]} ${RANKS[after][2]}</div></div>` : '';
+  const report = d.ok ? `<div class="report"><h3>📋 今日战报（截图发老师）</h3><div>${esc(ME.name)} · ${today()}</div><div>过关 <b>${d.r}</b> 关 · 正确率 <b>${d.total ? Math.round(d.right / d.total * 100) : 0}%</b> · 读了 <b>${d.words || 0}</b> 词</div><div>今日经验 <b>${d.xp}</b> · 连续达标 <b>${st}</b> 天 🔥 · ${BADGES.medal(after)} ${RANKS[after][2]}</div></div>` : '';
   const head = stars === 3 ? '完美通关！' : stars === 2 ? '太棒了！' : stars === 1 ? '过关！' : '差一点，再来一次';
   const nextLv = R.wi >= 0 && R.li + 1 < W[R.wi].levels.length && unlocked_(R.wi, R.li + 1);
   $('#app').innerHTML = `<div class="card end"><div class="stars">${[0,1,2].map(() => '<span>★</span>').join('')}</div>
     <h2>${head}</h2><div class="small">${stars >= 1 ? (d.ok ? '今天已达标 ✅' : `今日还差 ${Math.max(0, ME.goal - d.r)} 关达标`) : '至少答对 60% 才算过关'}</div>
     <div class="kv"><div><b>${Math.round(acc * 100)}%</b>正确率</div><div><b>+${R.xp}</b>经验</div><div><b>${R.zaps ? R.zaps + '⚡' : R.best}</b>${R.zaps ? '闪电次数' : '最高连击'}</div></div>
     ${unlockMsg ? `<div class="today ok">${unlockMsg}</div>` : ''}
-    ${after > before ? `<div class="gift"><b>⬆️ 段位升级！</b><div class="e">${RANKS[after][1]}</div><div>${RANKS[after][2]}</div></div>` : ''}
+    ${after > before ? `<div class="gift"><b>⬆️ 段位升级！</b><div class="e">${BADGES.medal(after)}</div><div>${RANKS[after][2]}</div></div>` : ''}
     ${gift}${report}
     <div class="row" style="margin-top:6px"><button class="ghost" id="again">🔁 再来一次</button>${nextLv ? '<button class="ghost" id="nxt">下一关 →</button>' : ''}</div>
     <button class="big" id="home">🏠 回到首页</button></div>`;

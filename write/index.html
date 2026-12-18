@@ -33,7 +33,8 @@ h3{font-size:16px;margin:14px 0 4px}
 .days i.try{background:var(--warn);opacity:.6}
 .days i.now{outline:2px solid var(--coral);outline-offset:1px}
 .rank{display:flex;align-items:center;gap:10px;margin-top:12px}
-.rank .ic{font-size:30px;line-height:1}
+.rank .ic{line-height:0;flex:none}
+.rank .ic svg{width:42px;height:auto}
 .rank .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
 .rank .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#ffb03d);width:0;transition:width .6s}
 .rank small{color:var(--mute);font-size:12.5px}
@@ -138,7 +139,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
       <div><b id="stTotal">0</b><small>✅ 累计达标</small></div>
       <div><b id="stXP">0</b><small>⭐ 总 XP</small></div>
     </div>
-    <div class="rank"><span class="ic" id="rkIc">🌱</span><div style="flex:1"><b id="rkName">新手</b> <small id="rkNext"></small><div class="bar"><i id="rkBar"></i></div></div></div>
+    <div class="rank"><span class="ic" id="rkIc"></span><div style="flex:1"><b id="rkName">新手</b> <small id="rkNext"></small><div class="bar"><i id="rkBar"></i></div></div></div>
     <div class="days" id="days" aria-label="最近 14 天"></div>
     <div class="today no" id="todayMsg">今天还没达标</div>
   </div>
@@ -213,6 +214,7 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute)}
 </main>
 
 <script src="../speak/config.js"></script>
+<script src="../badges.js"></script>
 <script src="../me.js"></script>
 <script>
 /* 学习日：凌晨 4 点前做的算前一天。12-18 一次性修正：Jade 12-17 半夜做完被记到 12-18 */
@@ -464,7 +466,7 @@ Space exploration is a waste of money. Do you agree?|立场 + 理由||although,i
 Write an overview and key details for this table.|Overall + 对比（小作文）|Average house price (USD thousand), 2015 → 2025;;City A: 300 → 520;;City B: 250 → 260;;City C: 400 → 380|overall,whereas,by contrast,slightly
 Fast food should be taxed more heavily. Do you agree?|立场 + 理由 + 例子||consequently,for instance,however,in addition
 Some people think school should teach practical skills like managing money. Do you agree?|立场 + 理由 + 例子||furthermore,a clear example is,this means that,although`};
-const RANKS=[[0,'🌱','新手'],[500,'✏️','铅笔'],[1500,'🖊️','钢笔'],[4000,'📜','小作家'],[8000,'📚','作家'],[15000,'🏆','大师']];
+const RANKS=[[0,BADGES.medal(0),'新手'],[500,BADGES.medal(1),'铅笔'],[1500,BADGES.medal(2),'钢笔'],[4000,BADGES.medal(3),'小作家'],[8000,BADGES.medal(4),'作家'],[15000,BADGES.medal(5),'大师']];
 
 /* ================= STATE ================= */
 const $=id=>document.getElementById(id);
@@ -518,9 +520,9 @@ function renderHome(){
   $('stTotal').textContent=Object.values(db.days).filter(x=>x.ok).length;
   $('stXP').textContent=db.xp;
   let r=0;RANKS.forEach((x,i)=>{if(db.xp>=x[0])r=i});
-  $('rkIc').textContent=RANKS[r][1];$('rkName').textContent=RANKS[r][2];
+  $('rkIc').innerHTML=BADGES.medal(r);$('rkName').textContent=RANKS[r][2];
   const nx=RANKS[r+1];
-  $('rkNext').textContent=nx?`还差 ${nx[0]-db.xp} XP 升级 ${nx[1]}`:'最高等级！';
+  $('rkNext').textContent=nx?`还差 ${nx[0]-db.xp} XP 升级 ${nx[2]}`:'最高等级！';
   $('rkBar').style.width=nx?((db.xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)+'%':'100%';
   const d=$('days');d.innerHTML='';
   for(let i=13;i>=0;i--){const x=sday();x.setDate(x.getDate()-i);const k=dkey(x),v=db.days[k];
