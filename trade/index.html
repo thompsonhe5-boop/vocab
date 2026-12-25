@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>外贸航运英语 · 课前测试</title>
+<style>
+:root{--bg:#0e1014;--card:#171a21;--card2:#1c2029;--ink:#f2f4f8;--mute:#8b93a5;--line:#252a35;--acc:#7aa2ff;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;
+--c-vocab:#7aa2ff;--c-gram:#c084fc;--c-listen:#22d3ee;--c-read:#34d399;--c-write:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 56px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,rgba(14,16,20,0));padding:14px 0 12px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#c084fc);border-radius:9px;transition:width .35s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px;font-weight:600}
+.hero{padding:44px 0 8px}
+.hero .em{font-size:52px;line-height:1}
+h1{font-size:30px;line-height:1.15;margin:14px 0 8px;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;margin:6px 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.steps b{display:block;font-size:15px}
+.big{display:block;width:100%;text-align:center;background:var(--acc);color:#0e1014;font-weight:800;font-size:17px;border-radius:16px;padding:15px;margin-top:16px}
+.big:disabled{opacity:.35}
+.ghost{display:block;width:100%;text-align:center;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-weight:700;color:var(--mute)}
+label.f{display:block;font-weight:700;margin:16px 0 8px}
+input.t,textarea{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+input.t:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:190px;line-height:1.6;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:600;font-size:15px}
+.chip.on{border-color:var(--acc);background:rgba(122,162,255,.14);color:#cfdcff}
+.sec{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:5px 11px;border-radius:999px}
+.q{font-size:20px;font-weight:700;line-height:1.4;margin:16px 0 4px}
+.q .blank{display:inline-block;min-width:56px;border-bottom:2px solid var(--mute)}
+.word{font-size:40px;font-weight:800;letter-spacing:.01em;margin:22px 0 2px;text-align:center}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:17px;font-weight:600}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:9px;background:var(--card2);display:grid;place-items:center;font-size:14px;color:var(--mute)}
+.opt.idk{justify-content:center;color:var(--mute);border-style:dashed;font-size:15px}
+.play{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px;text-align:left}
+.play .ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--c-listen);color:#0e1014;display:grid;place-items:center;font-size:22px}
+.play.on .ic{animation:pulse 1s infinite}
+.play.used{opacity:.45}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(34,211,238,.18)}}
+.passage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15.5px;line-height:1.7;margin-top:12px}
+.passage h3{margin:0 0 6px;font-size:16px}
+.notice{white-space:pre-line;font-family:ui-monospace,Menlo,monospace;font-size:14.5px}
+.form{display:grid;gap:10px;margin-top:14px}
+.form .row{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;font-size:15px}
+.form input{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;outline:none}
+.form input:focus{border-color:var(--acc)}
+.wc{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);margin-top:8px}
+.wc b{color:var(--ink)}
+.res-hd{padding:34px 0 4px;text-align:center}
+.badge{width:118px;height:118px;border-radius:32px;margin:6px auto 12px;display:grid;place-items:center;font-size:58px;font-weight:900;color:#0e1014}
+.bA{background:linear-gradient(140deg,#34d399,#22d3ee)}.bB{background:linear-gradient(140deg,#7aa2ff,#c084fc)}.bC{background:linear-gradient(140deg,#fbbf24,#f87171)}
+.sk{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;margin:10px 0;font-size:14.5px}
+.sk .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.sk .tr i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.sk b{font-size:14px;white-space:nowrap}
+ul.plan{list-style:none;padding:0;margin:8px 0 0}
+ul.plan li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+ul.plan li:last-child{border:0}
+ul.weak{margin:6px 0 0;padding-left:20px}
+ul.weak li{margin:4px 0}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:8px;color:#cfdcff}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#f2f4f8;color:#0e1014;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.fade{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--c-term:#7aa2ff;--c-ear:#c084fc;--c-call:#22d3ee;--c-react:#34d399;--c-speak:#fbbf24}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pair .opt{justify-content:center;font-size:24px;font-weight:800;padding:22px 10px}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15.5px;line-height:1.6}
+.dlg .who{font-size:12.5px;font-weight:800;color:var(--mute);letter-spacing:.04em}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+.mic{width:86px;height:86px;border-radius:50%;background:var(--c-speak);color:#0e1014;font-size:34px;display:grid;place-items:center;margin:4px auto 10px;transition:transform .15s}
+.mic.on{background:var(--bad);animation:pulse2 1.1s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 12px rgba(248,113,113,.18)}}
+.clock{font:700 26px/1 ui-monospace,Menlo,monospace}
+.lvl{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px auto 0;max-width:220px}
+.lvl i{display:block;height:100%;width:0;background:var(--c-speak);transition:width .08s}
+.rec audio{width:100%;margin-top:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .ghost{margin-top:10px}
+.read{font-size:17.5px;line-height:1.85;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.hint{font-size:14px;color:var(--mute);background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px}
+.hint b{color:var(--ink)}
+.tick{display:inline-block;margin-left:6px;color:var(--ok);font-weight:800}
+.lv{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);margin-top:8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="auto" playsinline></audio>
+<script>
+(function(){
+/* ======================= 题目 ======================= */
+// 术语：英文, 正确中文, 3 个干扰项
+const TERMS = [
+ ['freight','运费',['货船','保险费','关税']],
+ ['quotation','报价',['订单','发票','合同']],
+ ['booking','订舱',['装货','付款','报关']],
+ ['vessel','船舶',['集装箱','码头','仓库']],
+ ['shipper','发货人',['船公司','收货人','货代']],
+ ['consignee','收货人',['发货人','代理人','承运人']],
+ ['port of loading','装货港',['目的港','中转港','卸货港']],
+ ['40HQ','40 尺高柜',['40 尺普柜','20 尺普柜','40 尺冷柜']],
+ ['reefer','冷藏集装箱',['开顶柜','框架柜','散货船']],
+ ['ETD','预计离港时间',['预计到港时间','截关时间','实际到港时间']],
+ ['ETA','预计到港时间',['预计离港时间','截单时间','提柜时间']],
+ ['cut-off','截关 / 截止时间',['开船时间','提货时间','清关时间']],
+ ['B/L (bill of lading)','提单',['装箱单','报关单','保险单']],
+ ['packing list','装箱单',['价格单','提单','产地证']],
+ ['commercial invoice','商业发票',['形式发票','付款通知','报价单']],
+ ['customs clearance','清关',['海关查验','退税','关税']],
+ ['surcharge','附加费',['基本运费','折扣','押金']],
+ ['transshipment','转运',['直达','分批装运','退运']],
+ ['FOB','船上交货（离岸价）',['成本加保险加运费（到岸价）','工厂交货','完税后交货']],
+ ['CIF','成本、保险加运费（到岸价）',['船上交货（离岸价）','工厂交货','货交承运人']],
+ ['demurrage','滞期费 / 滞箱费',['仓储费','装卸费','订舱费']],
+ ['partial shipment','分批装运',['转运','整柜','拼箱']],
+ ['L/C (letter of credit)','信用证',['电汇','托收','保函']],
+ ['T/T','电汇',['信用证','现金','支票']]
+];
+// 耳朵辨音：音频, 两个选项, 正确序号, 对应的发音问题
+const EAR = [
+ ['p1',['ship','sheep'],0,'长短元音 i / iː'],
+ ['p2',['west','vest'],1,'v / w'],
+ ['p3',['right','light'],1,'l / r'],
+ ['p4',['three','tree'],0,'th 音'],
+ ['p5',['full','fool'],1,'长短元音 u / uː'],
+ ['p6',['bad','bed'],1,'æ / e'],
+ ['p7',['fourteen','forty'],1,'-teen / -ty 重音（数字）'],
+ ['p8',['thirteen','thirty'],0,'-teen / -ty 重音（数字）']
+];
+// 听电话填订舱单：字段, 前缀, 后缀, 可接受答案
+const CALL = [
+ ['Number of containers','','× 40HQ',['2','two']],
+ ['Destination port','','',['hamburg']],
+ ['Cargo ready','January','',['15','15th','fifteen','fifteenth']],
+ ['ETD (vessel leaves)','January','',['18','18th','eighteen','eighteenth']],
+ ['Rate per container','US$','',['1850','1,850','1 850']],
+ ['Booking no.','NBH','',['7392']]
+];
+// 听句选意：音频, 正确, 干扰
+const CLIP = [
+ ['c1','因为港口拥堵，船要晚 3 天',['因为天气不好，船要晚 3 天','船提前 3 天到港','港口 3 天后关闭']],
+ ['c2','请在周五前发提单草稿，方便核对',['请在周五前付清运费','提单周五才能出来','周五要开会核对细节']],
+ ['c3','这个价格月底前有效，不含目的港费用',['这个价格月底前有效，含目的港费用','下个月价格会上涨','目的港费用月底前要付']]
+];
+// 情景应对：场景, 选项, 正确序号
+const REACT = [
+ ['客户：Can you give me a quote for a 20GP from Shanghai to Los Angeles?',['Sure. When will the cargo be ready, and what is the commodity?','Yes, I give you price tomorrow.','OK. The vessel is delayed.','No, we are not have this route.'],0],
+ ['电话里没听清对方的名字，你说：',['What? Say again.','Sorry, could you spell your name for me, please?','Your name is difficult.','Spell me your name.'],1],
+ ['船延误了，你要通知客户：',['Your shipment is late. It is not our problem.','The ship is slow, sorry.','I\'m sorry to let you know that the vessel is delayed by two days. I\'ll keep you updated.','Delay two days, OK?'],2],
+ ['客户说：Your price is too high. 你想留住客户：',['This is the lowest price. Take it or leave it.','I understand. If you can ship four containers a month, we can offer a better rate.','Other company is more expensive.','Price is price.'],1],
+ ['The goods ___ shipped yesterday.',['is','was','were','are'],2],
+ ['We look forward to ___ from you.',['hear','hearing','heard','be heard'],1],
+ ['客户问：When will the container arrive in Rotterdam?',['It arrive on May 3rd.','It will arrived on May 3rd.','It is expected to arrive on May 3rd.','It arriving on May 3rd.'],2],
+ ['邮件里催客户付款，最得体的是：',['Pay now.','Why you don\'t pay?','Kindly note that the payment is still outstanding. Could you please arrange it this week?','We need money quickly please.'],2]
+];
+// 口语录音
+const READ = `Good morning. This is ______ from the shipping department. I'm calling about your booking for three forty-foot containers from Qingdao to Valencia. The vessel will leave on Thursday, the thirteenth of March, and it should arrive at the port in about thirty days. We will send you the bill of lading and the commercial invoice very soon. If you have any questions about the rate or the local charges, please let me know. Thank you, and have a lovely weekend.`;
+const SPEAK = [
+ {k:'s1', t:'🙋 自我介绍', max:90, d:'用英语介绍一下自己和工作，30–60 秒。说错了没关系，老师要听的是你现在真实的样子。',
+  hint:'可以说：名字 · 公司是做什么的 · 你的岗位 · 主要走哪些航线 / 卖什么货 · 做了多久 · 平时什么时候要用英语'},
+ {k:'s2', t:'📄 朗读一段航运文字', max:120, d:'慢慢读，读清楚就好。<b>这段录音会存档</b>，第 20 节课你再读同一段，前后一对比就能听出进步。',
+  read:true, hint:'空格处读你自己的名字。不会读的词就按你觉得的读法读，不要先查。'},
+ {k:'s3', t:'🎭 回答客户', max:90, d:'先听客户说什么，然后像平时工作一样用英语回答他，30–60 秒。',
+  audio:'rp', hint:'客户要从宁波发一个 40 尺柜到鹿特丹，下周走，问报价和要多久。<br>报价和时间可以随便编，比如 US$2,300，大约 30 天。'}
+];
+
+const STEPS = [{t:'info'},{t:'intro',s:'term'}]
+ .concat(TERMS.map((_,i)=>({t:'term',i})))
+ .concat([{t:'intro',s:'ear'}], EAR.map((_,i)=>({t:'ear',i})))
+ .concat([{t:'intro',s:'call'},{t:'call'}], CLIP.map((_,i)=>({t:'clip',i})))
+ .concat([{t:'intro',s:'react'}], REACT.map((_,i)=>({t:'react',i})))
+ .concat([{t:'intro',s:'speak'}], SPEAK.map((_,i)=>({t:'speak',i})));
+const SECS = {
+ term:['术语','📦','--c-term','24 个外贸航运常用词，选中文意思。没见过就选「不认识」，不要猜。'],
+ ear:['耳朵辨音','👂','--c-ear','听一个单词（读两遍），选你听到的是哪一个。能听出来，才说得准。'],
+ call:['听电话','📞','--c-call','听一通订舱电话，把订舱单填完整；再听 3 句工作中常听到的话。每段最多听 2 遍。'],
+ react:['情景应对','💬','--c-react','工作中这样说对不对？8 道选择题，选最自然、最得体的说法。'],
+ speak:['口语录音','🎙️','--c-speak','录 3 段语音：自我介绍、朗读、回答客户。老师会听你的发音和表达，定第一节课的重点。']
+};
+const SORDER = ['term','ear','call','react','speak'];
+
+/* ======================= 工具 ======================= */
+const $ = id => document.getElementById(id), app = $('app'), au = $('au');
+const PK = 'trade1';
+let P = load();
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function load(){ try { return JSON.parse(localStorage.getItem(PK)) || null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(PK, JSON.stringify(P)); } catch(e){} }
+function fresh(){ P = {step:0, a:{}, plays:{}, opt:{}, rec:{}, t0:Date.now(), name:'海洋', role:'', use:[], hard:[], acc:''}; save(); }
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 1800); }
+function shuffle(a, seed){ a = a.slice(); let s = seed; for (let i = a.length-1; i > 0; i--){ s = (s*9301+49297)%233280; const j = Math.floor(s/233280*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const okAns = (v, acc) => acc.some(a => norm(a) === norm(v));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const secOf = st => st && (st.s || ({term:'term',ear:'ear',call:'call',clip:'call',react:'react',speak:'speak'})[st.t]);
+const progress = i => Math.round(Math.min(i, STEPS.length) / STEPS.length * 100);
+
+/* ---------- 音频（点一下才播放，兼容微信） ---------- */
+let playing = null;
+function play(key, btn, max){
+  P.plays[key] = P.plays[key] || 0;
+  if (P.plays[key] >= max){ toast(`最多听 ${max} 遍`); return; }
+  P.plays[key]++; save();
+  document.querySelectorAll('.play').forEach(b => b.classList.remove('on'));
+  au.src = 'a/' + key + '.mp3'; btn.classList.add('on'); playing = btn;
+  au.play().catch(() => { P.plays[key]--; save(); btn.classList.remove('on'); toast('没声音？再点一次'); upPlay(btn, key, max); });
+  upPlay(btn, key, max);
+}
+au.onended = au.onpause = () => { if (playing) playing.classList.remove('on'); };
+function upPlay(btn, key, max){ const left = max - (P.plays[key]||0); btn.querySelector('small').textContent = left > 0 ? `还能听 ${left} 遍` : `已听完 ${max} 遍`; btn.classList.toggle('used', left <= 0); }
+function playBtn(key, label, max){ return `<button class="play" data-k="${key}" data-m="${max||2}"><span class="ic">▶</span><span><b>${label}</b><br><small class="mute"></small></span></button>`; }
+function wirePlay(){ document.querySelectorAll('.play').forEach(b => { const m = +b.dataset.m; upPlay(b, b.dataset.k, m); b.onclick = () => play(b.dataset.k, b, m); }); }
+
+/* ---------- 录音（存在本机 IndexedDB，刷新不丢） ---------- */
+const DB = {
+  open(){ return new Promise((ok, no) => { try { const r = indexedDB.open('trade1', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch(e){ no(e); } }); },
+  async put(k, v){ try { const d = await this.open(); await new Promise(ok => { const t = d.transaction('rec','readwrite'); t.objectStore('rec').put(v, k); t.oncomplete = ok; t.onerror = ok; }); } catch(e){} },
+  async get(k){ try { const d = await this.open(); return await new Promise(ok => { const r = d.transaction('rec').objectStore('rec').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch(e){ return null; } }
+};
+const RECS = {}; // k -> {blob, url, ext}
+async function getRec(k){ if (RECS[k]) return RECS[k]; const v = await DB.get(k); if (v && v.blob){ RECS[k] = {blob:v.blob, ext:v.ext, url:URL.createObjectURL(v.blob)}; return RECS[k]; } return null; }
+let stream = null, mr = null, chunks = [], tick = null, actx = null, an = null, raf = 0;
+async function micStream(){
+  if (stream && stream.active) return stream;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
+  stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+  return stream;
+}
+function pickType(){ const ts = ['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus']; return window.MediaRecorder && MediaRecorder.isTypeSupported ? ts.find(t => MediaRecorder.isTypeSupported(t)) : ''; }
+const extOf = t => /mp4|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : 'webm';
+function fileName(k){ const sp = SPEAK.find(s => s.k === k); const r = RECS[k]; return `${P.name||'学员'}_课前测试_${SPEAK.indexOf(sp)+1}${sp.t.replace(/^\S+\s/,'')}.${r ? r.ext : 'm4a'}`; }
+
+/* ---------- 顶部进度 ---------- */
+function topbar(){
+  const st = STEPS[P.step], s = secOf(st), pct = progress(P.step), nm = s ? SECS[s] : null;
+  return `<div class="top wrap" style="padding-bottom:12px"><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${nm ? nm[1]+' '+nm[0] : '基本信息'}</span><span>${pct}%</span></div></div>`;
+}
+function next(){ au.pause(); P.step++; save(); render(); window.scrollTo(0,0); }
+
+/* ======================= 页面 ======================= */
+function welcome(){
+  app.innerHTML = `<main class="wrap fade">
+   <div class="hero"><div class="em">🚢</div><h1>外贸航运英语<br>课前测试</h1><p class="mute">大约 15 分钟。测完老师就知道你现在哪里强、哪里弱，第一节课直接从你最需要的地方开始。</p></div>
+   <div class="steps"><div><b>📦 术语</b>24 个常用词</div><div><b>👂 辨音</b>听单词选一个</div><div><b>📞 听电话</b>填一张订舱单</div><div><b>💬 情景应对</b>8 道选择题</div><div><b>🎙️ 录音</b>介绍 · 朗读 · 回答客户</div><div><b>📮 结果</b>一键发给老师</div></div>
+   ${P && P.res ? `<button class="big" id="seeRes">看我的测试结果</button><button class="ghost" id="restart">重新测一次</button>` :
+     P && P.step > 0 ? `<button class="big" id="go">继续上次的测试（${progress(P.step)}%）</button><button class="ghost" id="restart">从头开始</button>` : `<button class="big" id="go">开始 →</button>`}
+   <div class="hint" style="margin-top:14px">🎧 请戴耳机或找个安静的地方，后面要听音频、录音。<br>📱 建议用手机自带浏览器（Safari / Chrome）打开，录音最稳定。在微信里打开也可以，录不了的话会告诉你怎么办。<br>⏸ 中途退出没关系，下次打开会接着做。</div>
+  </main>`;
+  const go = $('go'); if (go) go.onclick = () => { if (!P) fresh(); render(); };
+  const rs = $('restart'); if (rs) rs.onclick = () => { if (!P || !P.res || confirmOnce('rs', '再点一次确认：重新测会清掉这次结果')) { fresh(); render(); } };
+  const sr = $('seeRes'); if (sr) sr.onclick = () => result();
+}
+const asked = {};
+function confirmOnce(k, msg){ if (asked[k]) return true; asked[k] = 1; toast(msg); return false; }
+
+function render(){
+  if (!P) return welcome();
+  if (P.res) return result();
+  const st = STEPS[P.step];
+  if (!st) return finish();
+  ({info, intro, term, ear, call, clip, react, speak})[st.t](st);
+}
+
+function chips(id, list, multi){
+  return `<div class="chips" id="${id}">${list.map(([v,l]) => `<button class="chip" data-v="${v}">${l}</button>`).join('')}</div>`;
+}
+function wireChips(id, key, multi, onChange){
+  document.querySelectorAll(`#${id} .chip`).forEach(b => {
+    const v = b.dataset.v, on = () => multi ? P[key].includes(v) : P[key] === v;
+    b.classList.toggle('on', on());
+    b.onclick = () => { if (multi){ P[key] = on() ? P[key].filter(x => x !== v) : P[key].concat(v); } else P[key] = v; save(); wireChips(id, key, multi, onChange); onChange && onChange(); };
+  });
+}
+const ROLES = [['fwd','货代'],['line','船公司'],['sales','外贸业务员'],['ops','单证 / 操作'],['other','其他']];
+const USES = [['mail','写邮件'],['chat','微信 / WhatsApp'],['phone','打电话'],['video','视频会议'],['meet','见客户 / 接待']];
+const HARDS = [['listen','听不懂老外说话'],['speak','想说说不出口'],['num','数字、日期、单号'],['pron','发音不准、有口音'],['price','谈价格'],['claim','处理投诉、索赔'],['small','闲聊']];
+const ACCS = [['us','🇺🇸 美式'],['uk','🇬🇧 英式'],['any','还没想好，听老师建议']];
+const L = (list, v) => (list.find(x => x[0] === v) || [, ''])[1];
+function info(){
+  app.innerHTML = topbar() + `<main class="wrap fade">
+   <h2>先认识一下 👋</h2><p class="mute small">这些只给老师看，帮老师选对话场景。</p>
+   <label class="f">怎么称呼你</label><input class="t" id="nm" value="${esc(P.name)}" maxlength="20" autocomplete="off">
+   <label class="f">你的岗位</label>${chips('role', ROLES)}
+   <label class="f">你主要在哪里用英语？<span class="mute small">（可多选）</span></label>${chips('use', USES, 1)}
+   <label class="f">现在最头疼的？<span class="mute small">（可多选）</span></label>${chips('hard', HARDS, 1)}
+   <label class="f">想练哪种口音？</label>${chips('acc', ACCS)}
+   <button class="big" id="nx" disabled>下一步 →</button>
+  </main>`;
+  const chk = () => { $('nx').disabled = !($('nm').value.trim() && P.role && P.acc); };
+  $('nm').oninput = () => { P.name = $('nm').value.trim(); save(); chk(); };
+  wireChips('role', 'role', 0, chk); wireChips('use', 'use', 1); wireChips('hard', 'hard', 1); wireChips('acc', 'acc', 0, chk);
+  chk();
+  $('nx').onclick = next;
+}
+function intro(st){
+  const [n, em, c, d] = SECS[st.s], k = SORDER.indexOf(st.s) + 1;
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="hero" style="padding-top:28px"><div class="em">${em}</div>
+   <div class="sec" style="--c:var(${c});margin-top:16px">第 ${k} / 5 部分</div><h1>${n}</h1><p class="mute">${d}</p></div>
+   <button class="big" id="nx">开始 →</button></main>`;
+  $('nx').onclick = next;
+}
+function choiceStep(sec, head, opts, seed, cb, idk){
+  const c = SECS[sec][2];
+  const order = shuffle(opts.map((_,i)=>i), seed);
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">${SECS[sec][1]} ${SECS[sec][0]}</div>${head}
+   <div class="opts">${order.map((i,j) => `<button class="opt" data-i="${i}"><span class="k">${'ABCD'[j]}</span><span>${esc(opts[i])}</span></button>`).join('')}
+   ${idk ? `<button class="opt idk" data-i="-1">${idk}</button>` : ''}</div></main>`;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => { b.style.borderColor = 'var(--acc)'; setTimeout(() => cb(+b.dataset.i), 130); });
+}
+function term(st){
+  const [w, ok, bad] = TERMS[st.i];
+  choiceStep('term', `<div class="mute small" style="margin-top:14px">${st.i+1} / ${TERMS.length}</div><div class="word" style="font-size:${w.length > 14 ? 30 : 40}px">${esc(w)}</div><p class="mute" style="text-align:center">是什么意思？</p>`,
+    [ok].concat(bad), st.i*7+3, i => { P.a['t'+st.i] = i; next(); }, '🤷 不认识');
+}
+function ear(st){
+  const [k, opts, , ] = EAR[st.i], c = SECS.ear[2];
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">👂 耳朵辨音</div>
+   <div class="mute small" style="margin-top:14px">${st.i+1} / ${EAR.length}</div><p class="q">你听到的是哪个词？</p>
+   ${playBtn(k, '播放（同一个词读两遍）', 2)}
+   <div class="pair">${opts.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+   <p class="mute small" style="margin-top:12px;text-align:center">听不出来也要选一个，凭感觉就行</p></main>`;
+  wirePlay();
+  document.querySelectorAll('.pair .opt').forEach(b => b.onclick = () => {
+    if (!P.plays[k]) return toast('先点上面的 ▶ 听一下');
+    b.style.borderColor = 'var(--acc)'; setTimeout(() => { P.a['e'+st.i] = +b.dataset.i; next(); }, 130);
+  });
+}
+function call(){
+  const c = SECS.call[2], v = P.opt.call || {};
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">📞 听电话 · 订舱</div>
+   <p class="q">客户 Mark 打电话给货代 Amy 订舱。边听边填订舱单。</p><p class="mute small">数字直接写阿拉伯数字就行。最多听 2 遍，可以先看一眼要填什么再播放。</p>
+   ${playBtn('call', '播放电话录音（约 40 秒）', 2)}
+   <div class="passage" style="padding-bottom:6px"><h3>📝 Booking Form · Blue Ocean Logistics</h3>
+   <div class="form">${CALL.map(([f, pre, post], i) => `<div class="row"><span>${i+1}. ${f}</span><span style="display:flex;align-items:center;gap:6px">${pre ? `<span class="mute small" style="flex:none">${pre}</span>` : ''}<input id="cf${i}" value="${esc(v[i]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${i===1?'text':'numeric'}">${post ? `<span class="mute small" style="flex:none">${post}</span>` : ''}</span></div>`).join('')}</div></div>
+   <button class="big" id="nx">提交 →</button></main>`;
+  wirePlay();
+  CALL.forEach((_, i) => $('cf'+i).oninput = () => { P.opt.call = P.opt.call || {}; P.opt.call[i] = $('cf'+i).value; save(); });
+  $('nx').onclick = () => {
+    if (!P.plays.call) return toast('先点 ▶ 听电话');
+    const empty = CALL.filter((_, i) => !$('cf'+i).value.trim()).length;
+    if (empty && !confirmOnce('call', `还有 ${empty} 格没填，再点一次提交`)) return;
+    CALL.forEach((x, i) => P.a['c'+i] = okAns($('cf'+i).value, x[3]) ? 1 : 0); next();
+  };
+}
+function clip(st){
+  const [k, ok, bad] = CLIP[st.i];
+  choiceStep('call', `<div class="mute small" style="margin-top:14px">短句 ${st.i+1} / ${CLIP.length}</div><p class="q">对方说的是什么意思？</p>${playBtn(k, '播放', 2)}`,
+    [ok].concat(bad), st.i*5+11, i => { P.a['l'+st.i] = i; next(); }, '🤷 没听懂');
+  wirePlay();
+  document.querySelectorAll('.opt').forEach(b => { const f = b.onclick; b.onclick = () => P.plays[k] ? f() : toast('先点 ▶ 听一下'); });
+}
+function react(st){
+  const [q, opts, ans] = REACT[st.i];
+  const isGap = q.includes('___');
+  const head = `<div class="mute small" style="margin-top:14px">${st.i+1} / ${REACT.length}</div>` + (isGap
+    ? `<p class="q">${esc(q).replace('___','<span class="blank"></span>')}</p><p class="mute small">选正确的填空</p>`
+    : `<div class="dlg">${esc(q).replace(/^(客户：)/,'<div class="who">CUSTOMER</div>')}</div><p class="mute small" style="margin-top:10px">${q.startsWith('客户：') ? '你怎么回？选最自然、最专业的一句' : '选最合适的一句'}</p>`);
+  const order = opts.map((_,i)=>i); // 内部打乱
+  choiceStep('react', head, opts, st.i*13+5, i => { P.a['r'+st.i] = i; next(); });
+}
+
+/* ---------- 录音页 ---------- */
+function speak(st){
+  const sp = SPEAK[st.i], c = SECS.speak[2], k = sp.k;
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">🎙️ 口语录音 ${st.i+1} / ${SPEAK.length}</div>
+   <h2 style="margin-top:12px">${sp.t}</h2><p class="mute">${sp.d}</p>
+   ${sp.audio ? playBtn(sp.audio, '听客户说（可听 3 遍）', 3) : ''}
+   ${sp.read ? `<div class="read">${esc(READ).replace('______','<b style="color:var(--c-speak)">（你的名字）</b>')}</div>` : ''}
+   <div class="hint">💡 ${sp.hint}</div>
+   <div class="rec" id="rec">
+     <button class="mic" id="mic">🎙️</button>
+     <div class="clock" id="clk">0:00</div><div class="mute small" id="rs">点话筒开始录音（最长 ${Math.round(sp.max/60*10)/10} 分钟）</div>
+     <div class="lvl hide" id="lvl"><i></i></div>
+     <audio id="pb" controls playsinline class="hide"></audio>
+     <div class="row2 hide" id="after"><button class="ghost" id="redo">🔁 重录</button><button class="ghost" id="dl">⬇ 保存到手机</button></div>
+   </div>
+   <div class="card hide" id="nomic"><b>这里录不了音 😅</b><p class="mute small" style="margin-top:6px">没关系：打开和老师的微信聊天，<b>按住「按住 说话」</b>把这一段说给老师听（一条最长 60 秒，长了可以分两条）。说完回来点下面的按钮继续。</p><button class="ghost" id="wx">我已经用微信语音发给老师了</button></div>
+   <button class="big" id="nx" disabled>${st.i === SPEAK.length-1 ? '完成，看结果 →' : '下一段 →'}</button>
+   <button class="ghost" id="skip" style="font-size:14px">先跳过这一段</button>
+  </main>`;
+  if (sp.audio) wirePlay();
+  const set = s => { $('rs').textContent = s; };
+  const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+  const showDone = r => {
+    $('pb').src = r.url; $('pb').classList.remove('hide'); $('after').classList.remove('hide');
+    $('clk').textContent = fmt(P.rec[k] || 0); set('录好了 ✓ 先回放听一下，不满意可以重录'); $('nx').disabled = false;
+  };
+  getRec(k).then(r => { if (r && P.rec[k]) showDone(r); else if (P.rec[k] === -1){ $('nomic').classList.remove('hide'); $('nx').disabled = false; } });
+  let t0 = 0;
+  const stop = () => { if (mr && mr.state !== 'inactive') mr.stop(); };
+  $('mic').onclick = async () => {
+    if (mr && mr.state === 'recording') return stop();
+    au.pause();
+    if (!window.MediaRecorder){ $('nomic').classList.remove('hide'); return toast('这个浏览器不能录音'); }
+    let s; try { s = await micStream(); } catch(e){ $('nomic').classList.remove('hide'); return toast('没有拿到麦克风权限'); }
+    const type = pickType(); chunks = [];
+    try { mr = type ? new MediaRecorder(s, {mimeType:type}) : new MediaRecorder(s); } catch(e){ $('nomic').classList.remove('hide'); return; }
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      clearInterval(tick); cancelAnimationFrame(raf); $('mic').classList.remove('on'); $('mic').textContent = '🎙️'; $('lvl').classList.add('hide');
+      const sec = (Date.now() - t0) / 1000, mt = mr.mimeType || type || 'audio/mp4';
+      if (sec < 3){ set('太短了，再录一次'); return; }
+      const blob = new Blob(chunks, {type: mt}), ext = extOf(mt);
+      if (RECS[k]) URL.revokeObjectURL(RECS[k].url);
+      RECS[k] = {blob, ext, url: URL.createObjectURL(blob)};
+      P.rec[k] = Math.round(sec); save(); await DB.put(k, {blob, ext});
+      showDone(RECS[k]);
+    };
+    mr.start(1000); t0 = Date.now();
+    $('mic').classList.add('on'); $('mic').textContent = '■'; set('录音中… 说完点 ■ 停止'); $('pb').classList.add('hide'); $('after').classList.add('hide');
+    tick = setInterval(() => { const t = (Date.now()-t0)/1000; $('clk').textContent = fmt(t); if (t >= sp.max){ stop(); toast('到时间了，自动停止'); } }, 250);
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const src = actx.createMediaStreamSource(s); an = actx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      const buf = new Uint8Array(an.fftSize), bar = $('lvl').firstElementChild; $('lvl').classList.remove('hide');
+      const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x-128)); bar.style.width = Math.min(100, m/60*100) + '%'; raf = requestAnimationFrame(loop); }; loop();
+    } catch(e){}
+  };
+  $('redo').onclick = () => { $('mic').onclick(); };
+  $('dl').onclick = () => saveRec(k);
+  $('wx').onclick = () => { P.rec[k] = -1; save(); $('nx').disabled = false; toast('好的 ✓'); };
+  $('skip').onclick = () => { stop(); if (!P.rec[k]) P.rec[k] = 0; next(); };
+  $('nx').onclick = () => { if (mr && mr.state === 'recording') return toast('先点 ■ 停止录音'); next(); };
+}
+async function saveRec(k){
+  const r = await getRec(k); if (!r) return toast('这一段没有录音');
+  const name = fileName(k);
+  try {
+    const f = new File([r.blob], name, {type: r.blob.type});
+    if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:name}); return; }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = r.url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('已保存，到微信里点 ＋ → 文件 发给老师');
+}
+
+/* ======================= 结果 ======================= */
+function score(){
+  const a = P.a, r = {};
+  r.term = TERMS.filter((t,i) => a['t'+i] === 0).length;
+  r.termWrong = TERMS.filter((t,i) => a['t'+i] !== 0).map((t,i) => t[0]);
+  r.termIdk = TERMS.filter((t,i) => a['t'+i] === -1).length;
+  r.ear = EAR.filter((e,i) => a['e'+i] === e[2]).length;
+  r.earWrong = [...new Set(EAR.filter((e,i) => a['e'+i] !== e[2]).map(e => e[3]))];
+  r.earPairs = EAR.filter((e,i) => a['e'+i] !== e[2]).map(e => e[1].join('/'));
+  r.call = CALL.filter((c,i) => a['c'+i]).length;
+  r.callWrong = CALL.map((c,i) => a['c'+i] ? null : `${c[0]}（填了「${(P.opt.call||{})[i]||'空'}」，应为 ${c[1] ? c[1]+' ' : ''}${c[3][0]}）`).filter(Boolean);
+  r.clip = CLIP.filter((c,i) => a['l'+i] === 0).length;
+  r.react = REACT.filter((q,i) => a['r'+i] === q[2]).length;
+  r.reactWrong = REACT.map((q,i) => a['r'+i] === q[2] ? null : `${i+1}. ${q[0].replace(/^客户：/,'')}`).filter(Boolean);
+  const pct = (r.term/24*25 + r.ear/8*20 + (r.call+r.clip)/9*30 + r.react/8*25);
+  r.pct = Math.round(pct);
+  r.lv = pct >= 75 ? 'C' : pct >= 45 ? 'B' : 'A';
+  // 第一节课重点
+  const f = [];
+  if (r.earWrong.length) f.push(['🗣️','发音 / 辨音', r.earWrong.slice(0,3).join('、')]);
+  if (r.call + r.clip < 7) f.push(['📞','听力', r.call < 5 ? '电话里的数字、日期、单号' : '工作中的整句意思']);
+  if (r.term < 18) f.push(['📦','术语', `${24 - r.term} 个术语要补上`]);
+  if (r.react < 6) f.push(['💬','表达', '说得更自然、更礼貌（询价、坏消息、催款）']);
+  r.focus = f;
+  return r;
+}
+const LVN = {A:'起步', B:'基础', C:'进阶'};
+const LVD = {A:'先把最常用的术语和句子说出口，发音一个一个改。', B:'基本能沟通，重点练听数字和把话说得更自然、更专业。', C:'底子不错，重点练难对话：谈价、投诉索赔、视频会议，顺带打磨口音。'};
+function finish(){
+  P.res = score(); P.done = Date.now(); P.d = today(); save(); result();
+}
+function reportText(){
+  const r = P.res, rec = SPEAK.map((s,i) => `${i+1}. ${s.t.replace(/^\S+\s/,'')}：${P.rec[s.k] > 0 ? `已录 ${P.rec[s.k]} 秒` : P.rec[s.k] === -1 ? '已用微信语音发' : '跳过'}`).join('　');
+  const mins = Math.max(1, Math.round((P.done - P.t0) / 60000));
+  return `【外贸航运英语 · 课前测试】
+姓名：${P.name}　日期：${P.d}　用时：约 ${mins} 分钟
+岗位：${L(ROLES, P.role)}　口音：${L(ACCS, P.acc)}
+用英语：${P.use.map(v => L(USES, v)).join('、') || '—'}
+最头疼：${P.hard.map(v => L(HARDS, v)).join('、') || '—'}
+
+总评：${r.lv} ${LVN[r.lv]}（${r.pct}/100）
+📦 术语 ${r.term}/24（不认识 ${r.termIdk} 个）
+👂 辨音 ${r.ear}/8
+📞 听电话 ${r.call}/6 · 短句 ${r.clip}/3
+💬 情景应对 ${r.react}/8
+
+术语没对：${r.termWrong.join('，') || '无'}
+辨音错的：${r.earPairs.join('，') || '无'}${r.earWrong.length ? `（${r.earWrong.join('；')}）` : ''}
+订舱单错的：${r.callWrong.join('；') || '无'}
+情景错的：${r.reactWrong.join('；') || '无'}
+
+录音：${rec}`;
+}
+function copy(t){
+  const done = () => toast('已复制，去微信粘贴给老师');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done);
+}
+function fallback(t, done){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = 0; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('请长按下面的文字复制'); } ta.remove(); }
+function result(){
+  const r = P.res;
+  const sk = (n, cvar, v, max) => `<div class="sk"><span>${n}</span><div class="tr"><i style="width:${Math.round(Math.min(1, v/max)*100)}%;--c:var(${cvar})"></i></div><b>${v}/${max}</b></div>`;
+  const recs = SPEAK.filter(s => P.rec[s.k] > 0);
+  app.innerHTML = `<main class="wrap fade">
+   <div class="res-hd"><div class="mute small">${esc(P.name)} · ${esc(P.d)}</div><div class="badge b${r.lv}">${r.lv}</div><h1 style="margin:0">${LVN[r.lv]}阶段</h1>
+   <p style="margin-top:8px">${LVD[r.lv]}</p></div>
+   <div class="card">
+    ${sk('📦 术语','--c-term',r.term,24)}
+    ${sk('👂 辨音','--c-ear',r.ear,8)}
+    ${sk('📞 听力','--c-call',r.call+r.clip,9)}
+    ${sk('💬 应对','--c-react',r.react,8)}
+   </div>
+   ${r.focus.length ? `<div class="card"><b>🎯 第一节课先练这些</b><ul class="weak">${r.focus.map(w=>`<li>${w[0]} <b>${w[1]}</b>　<span class="mute small">${esc(w[2])}</span></li>`).join('')}</ul></div>` : `<div class="card"><b>🎯 基本没有失分 👏</b><p class="mute small" style="margin-top:4px">第一节课直接上难一点的对话，重点打磨口音。</p></div>`}
+   <div class="card"><b>📮 第 1 步：把结果发给老师</b><p class="mute small" style="margin-top:4px">点按钮复制，到微信粘贴发给 Thompson。</p>
+    <button class="big" id="cp" style="background:var(--ok)">复制结果</button>
+    <details style="margin-top:10px"><summary class="mute small" style="cursor:pointer">复制不了？点这里长按文字</summary><div class="code" style="white-space:pre-wrap">${esc(reportText())}</div></details></div>
+   <div class="card"><b>🎙️ 第 2 步：把录音发给老师</b>
+    ${recs.length ? `<p class="mute small" style="margin-top:4px">一段一段点「发送 / 保存」。弹出分享时选微信 → 发给 Thompson；如果是保存到手机，就在微信里点 ＋ → 文件 发过去。</p>
+     ${recs.map(s => `<button class="ghost" data-k="${s.k}" style="color:var(--ink);border-color:var(--c-speak)">⬆ ${s.t}（${P.rec[s.k]} 秒）</button>`).join('')}
+     <p class="mute small" style="margin-top:10px">发不出去也没关系：照着刚才的内容，在微信里按住说话，直接说给老师听。</p>`
+    : `<p class="mute small" style="margin-top:4px">${SPEAK.some(s => P.rec[s.k] === -1) ? '你已经用微信语音发过了 ✓ 没发的那几段也可以补发。' : '这次没有录音。打开微信，按住说话，把这 3 段说给老师听：自我介绍、朗读那段航运文字、回答客户报价。'}</p>
+     <button class="ghost" id="rd">看朗读文字</button><div class="read hide" id="rdt">${esc(READ).replace('______','（你的名字）')}</div>`}
+   </div>
+   <p class="mute small" style="text-align:center;margin-top:18px">测试结果和录音只存在这台手机上，老师看不到，一定要发出去哦。</p>
+   <button class="ghost" id="home">回到首页</button>
+  </main>`;
+  $('cp').onclick = () => copy(reportText());
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => saveRec(b.dataset.k));
+  const rd = $('rd'); if (rd) rd.onclick = () => $('rdt').classList.toggle('hide');
+  $('home').onclick = () => welcome();
+  if (!P._shown){ P._shown = 1; save(); confetti(); }
+}
+function confetti(){
+  const cs = ['#7aa2ff','#c084fc','#34d399','#fbbf24','#22d3ee'];
+  for (let i = 0; i < 60; i++){ const d = document.createElement('i'); d.style.cssText = `position:fixed;top:-10px;left:${Math.random()*100}vw;width:8px;height:12px;background:${cs[i%5]};border-radius:2px;z-index:8;pointer-events:none;transition:transform ${1.6+Math.random()}s cubic-bezier(.2,.6,.4,1),opacity 2.6s`; document.body.appendChild(d); requestAnimationFrame(() => { d.style.transform = `translate(${(Math.random()-.5)*160}px,${innerHeight+40}px) rotate(${Math.random()*720}deg)`; d.style.opacity = .2; }); setTimeout(() => d.remove(), 2800); }
+}
+// #reset 用来在同一台手机上重测（老师用）
+if (location.hash === '#reset'){ localStorage.removeItem(PK); P = null; history.replaceState(null, '', location.pathname); }
+welcome();
+})();
+</script>
+</body>
+</html>
