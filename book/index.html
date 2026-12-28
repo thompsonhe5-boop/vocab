@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<title>约课 · 提问 · 意见</title>
+<style>
+:root{--bg:#0e1014;--card:#171a21;--card2:#1d212b;--ink:#f2f4f8;--mute:#8b93a5;--line:#252a35;--acc:#7aa2ff;--acc2:#5b7cff;--ok:#34d399;--okbg:rgba(52,211,153,.14);--warn:#fbbf24;--bad:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+textarea,input{font:inherit;color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 60px}
+.hd{padding:26px 0 6px}
+.hi{font-size:14px;color:var(--mute);font-weight:600}
+h1{font-size:28px;line-height:1.15;margin:6px 0 2px;letter-spacing:-.01em}
+.tzl{font-size:13px;color:var(--mute)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 0 10px;margin-top:8px}
+.tab{padding:10px 0;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:650;font-size:15px;position:relative}
+.tab.on{background:var(--acc);color:#0e1014;border-color:var(--acc)}
+.tab i{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.notice{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);font-size:14px;white-space:pre-wrap}
+.hours{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(140deg,#1a2040,#121520);border:1px solid #252a3d}
+.hours span{color:var(--mute);font-size:14px}.hours b{font-size:24px;font-variant-numeric:tabular-nums}
+.hours b small{font-size:13px;color:var(--mute);margin-left:3px}
+h2{font-size:18px;margin:26px 0 4px}
+.sub{font-size:13px;color:var(--mute);margin:0 0 10px}
+.cls{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+.cal1{width:52px;flex:none;text-align:center;border-radius:14px;background:var(--card2);padding:6px 0}
+.cal1 small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.cal1 b{display:block;font-size:20px;line-height:1.2}
+.cls .tx{flex:1}
+.cls .tx b{display:block;font-size:17px}
+.cls .tx small{display:block;font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.sm{font-size:13px;font-weight:650;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.sm.red{color:var(--bad)}
+.lock{font-size:12px;color:var(--mute);max-width:110px;text-align:right}
+.empty{padding:16px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:14px;text-align:center;margin-top:10px}
+.moving{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(122,162,255,.14);border:1px solid rgba(122,162,255,.35);font-size:14px;margin-top:10px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.d{flex:none;width:58px;padding:8px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;scroll-snap-align:start}
+.d small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.d b{display:block;font-size:19px;line-height:1.25}
+.d em{display:block;font-style:normal;font-size:11px;color:var(--ok);height:14px}
+.d.no{opacity:.35}
+.d.on{background:var(--acc);border-color:var(--acc);color:#0e1014}
+.d.on small,.d.on em{color:#0e1014}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:4px}
+.sl{padding:12px 0;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.sl small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.sl:active{background:var(--card2)}
+.rules{margin-top:26px;padding:14px 16px;border-radius:16px;background:var(--card);font-size:13px;color:var(--mute);line-height:1.7}
+.rules b{color:var(--ink)}
+textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);outline:0;line-height:1.5}
+textarea:focus{border-color:var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.btn{padding:12px 22px;border-radius:14px;background:var(--acc);color:#0e1014;font-weight:700}
+.btn:disabled{opacity:.5}
+.btn.wide{display:block;width:100%;margin-top:14px;padding:15px}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.msg{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+.msg .q{white-space:pre-wrap;font-size:15px}
+.msg .meta{font-size:12px;color:var(--mute);margin-top:6px}
+.msg .a{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--okbg);white-space:pre-wrap;font-size:15px}
+.msg .a b{display:block;font-size:12px;color:var(--ok);margin-bottom:2px}
+.msg .wait{margin-top:8px;font-size:12px;color:var(--warn)}
+details.faq{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+details.faq summary{font-weight:650;cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'Q ';color:var(--acc)}
+details.faq p{margin:8px 0 0;white-space:pre-wrap;color:#d7dbe4;font-size:15px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:600px;background:#141720;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .big{font-size:26px;font-weight:700;margin:6px 0 2px}
+.sheet .note{font-size:13px;color:var(--mute)}
+.sheet textarea{min-height:70px;margin-top:12px}
+.sheet .two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f2f4f8;color:#0e1014;padding:11px 18px;border-radius:99px;font-weight:650;font-size:14px;z-index:30;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.toast.bad{background:var(--bad)}
+.center{text-align:center;color:var(--mute);padding:80px 0}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+.past{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center"><div class="spin"></div>加载中…</div></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+/* 学生约课页：book/#<专属密钥>（第一次打开后会记住，以后打开 book/ 就行） */
+var K = 'book1';
+var S = { tab: 'book', day: null, moving: null, data: null };
+var $app = document.getElementById('app');
+var esc = BK.esc;
+
+function token() {
+  var h = decodeURIComponent((location.hash || '').slice(1)).trim().toLowerCase();
+  var saved = ''; try { saved = localStorage.getItem(K) || ''; } catch (e) {}
+  if (/^[a-z0-9]+-[0-9a-f]{8,}$/.test(h)) { try { localStorage.setItem(K, h); } catch (e) {} return h; }
+  if (h && saved.indexOf(h + '-') === 0) return saved;   // 从今日任务页带着 #名字 过来
+  if (h && saved && saved.indexOf(h + '-') !== 0) return '';
+  return saved;
+}
+var TOKEN = token();
+if (/^#[a-z0-9]+-[0-9a-f]{8,}$/i.test(location.hash) && history.replaceState) {
+  // 链接里的密钥记住后从地址栏去掉，截图时不会露出来
+  history.replaceState(null, '', location.pathname + location.search + '#' + TOKEN.split('-')[0]);
+}
+
+function toast(t, bad) {
+  var el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = t;
+  document.body.appendChild(el); setTimeout(function () { el.remove(); }, bad ? 4200 : 2600);
+}
+
+function load(keepScroll) {
+  if (!TOKEN) return noToken();
+  return BK.call('st_get', { p_token: TOKEN }).then(function (d) {
+    S.data = d; render(keepScroll);
+  }, function (e) {
+    $app.innerHTML = '<div class="center">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">再试一次</button></div>';
+  });
+}
+
+function noToken() {
+  $app.innerHTML = '<div class="center" style="padding-top:60px">请用老师发给你的<b style="color:var(--ink)">专属约课链接</b>打开这个页面。<br>打开一次以后，这台手机就会记住你。</div>';
+}
+
+function render(keepScroll) {
+  var d = S.data, me = d.me, y = window.scrollY;
+  var unread = d.mine.some(function (p) { return p.reply && !seenReply(p); });
+  var h = '<div class="hd"><div class="hi">Hi ' + esc(me.name) + ' 👋</div><h1>' +
+    { book: '约课', q: '有问题就问', fb: '课程意见' }[S.tab] + '</h1>' +
+    '<div class="tzl">所有时间都按你手机的时区显示（' + esc(BK.tzName()) + '）</div></div>';
+  h += '<div class="tabs">' + tabBtn('book', '📅 约课') + tabBtn('q', '💬 提问', unread) + tabBtn('fb', '💡 意见') + '</div>';
+  if (d.notice) h += '<div class="notice">📣 ' + esc(d.notice) + '</div>';
+  h += S.tab === 'book' ? bookView() : S.tab === 'q' ? qView() : fbView();
+  $app.innerHTML = h;
+  if (keepScroll) window.scrollTo(0, y);
+  if (S.tab === 'q') markReplies();
+  var on = document.querySelector('.d.on'); if (on && on.scrollIntoView && !keepScroll) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function tabBtn(k, t, dot) { return '<button class="tab' + (S.tab === k ? ' on' : '') + '" onclick="go(\'' + k + '\')">' + t + (dot ? '<i></i>' : '') + '</button>'; }
+function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+
+/* ---------- 约课 ---------- */
+function bookView() {
+  var d = S.data, me = d.me, nh = +d.notice_h || 24, h = '';
+  if (me.hours_left != null) h += '<div class="hours"><span>剩余课时</span><b>' + fmtH(me.hours_left) + '<small>小时</small></b></div>';
+  h += '<h2>我的课</h2>';
+  if (!d.upcoming.length) h += '<div class="empty">还没有约课，在下面选个时间吧</div>';
+  d.upcoming.forEach(function (b) {
+    var late = new Date(b.start) - Date.now() < nh * 3600e3;
+    h += '<div class="cls"><div class="cal1"><small>' + BK.wd(b.start) + '</small><b>' + (+BK.dayKey(b.start).slice(8)) + '</b><small>' + (+BK.dayKey(b.start).slice(5, 7)) + '月</small></div>' +
+      '<div class="tx"><b>' + BK.hm(b.start) + ' – ' + BK.hm(new Date(new Date(b.start).getTime() + b.dur * 6e4)) + '</b><small>' + (b.dur / 60) + ' 小时' + (b.note ? ' · ' + esc(b.note) : '') + '</small></div>' +
+      (late ? '<div class="lock">不到 ' + nh + ' 小时，要改请微信找老师</div>'
+            : '<div class="acts"><button class="sm" onclick="startMove(\'' + b.id + '\')">改时间</button><button class="sm red" onclick="askCancel(\'' + b.id + '\')">取消</button></div>') +
+      '</div>';
+  });
+  if (d.past.length) {
+    h += '<div class="past">最近上过：' + d.past.slice(0, 4).map(function (p) {
+      return BK.md(p.start) + (p.status === 'noshow' ? '（缺课）' : p.status === 'leave' ? '（请假）' : '');
+    }).join('、') + '</div>';
+  }
+
+  // 可约时间按「我这边的日期」分组
+  var by = {}, order = [];
+  d.slots.forEach(function (t) { var k = BK.dayKey(t); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(t); });
+  var days = [], start = new Date();
+  for (var i = 0; i < 29; i++) { var x = new Date(start.getTime() + i * 864e5); days.push({ k: BK.dayKey(x), t: x }); }
+  if (!S.day || !by[S.day]) S.day = order[0] || null;
+
+  h += '<h2>' + (S.moving ? '换到哪个时间？' : '约一节新课') + '</h2>';
+  if (S.moving) {
+    var mb = d.upcoming.filter(function (b) { return b.id === S.moving; })[0];
+    if (mb) h += '<div class="moving"><span>正在给 <b>' + BK.full(mb.start) + '</b> 的课换时间</span><button class="sm" onclick="S.moving=null;render(true)">不换了</button></div>';
+  }
+  h += '<p class="sub">' + (me.dur > 60 ? '每节 ' + me.dur / 60 + ' 小时 · ' : '') + '有绿点的日子可以约，至少提前 ' + nh + ' 小时</p>';
+  if (!order.length) return h + '<div class="empty">接下来几周老师都排满了 / 不在，有急事请微信联系</div>' + rules(nh);
+  h += '<div class="days">' + days.map(function (x) {
+    var n = (by[x.k] || []).length;
+    return '<button class="d' + (n ? '' : ' no') + (x.k === S.day ? ' on' : '') + '"' + (n ? ' onclick="S.day=\'' + x.k + '\';render(true)"' : ' disabled') + '>' +
+      '<small>' + BK.wd(x.t) + '</small><b>' + (+x.k.slice(8)) + '</b><em>' + (n ? n + '个' : '') + '</em></button>';
+  }).join('') + '</div>';
+  if (S.day) {
+    h += '<div class="sub" style="margin:4px 0 8px">' + BK.md(by[S.day][0]) + ' ' + BK.wd(by[S.day][0]) + '</div><div class="slots">' +
+      by[S.day].map(function (t) {
+        var end = new Date(new Date(t).getTime() + me.dur * 6e4);
+        return '<button class="sl" onclick="pick(\'' + t + '\')">' + BK.hm(t) + '<small>到 ' + BK.hm(end) + '</small></button>';
+      }).join('') + '</div>';
+  }
+  return h + rules(nh);
+}
+function rules(nh) {
+  return '<div class="rules"><b>约课规则</b><br>· 约课、改时间、取消都要提前 ' + nh + ' 小时以上<br>· 不到 ' + nh + ' 小时临时取消或没来上课，这节课照常扣<br>· 迟到 15 分钟以上按上过计<br>· 特殊情况直接微信找老师</div>';
+}
+function fmtH(n) { n = +n; return (Math.round(n * 100) / 100).toString(); }
+
+function pick(t) {
+  var me = S.data.me, end = new Date(new Date(t).getTime() + me.dur * 6e4);
+  var moving = S.moving;
+  sheet('<h3>' + (moving ? '确认换到这个时间？' : '确认约这节课？') + '</h3>' +
+    '<div class="big">' + BK.md(t) + ' ' + BK.wd(t) + '</div><div class="note">' + BK.hm(t) + ' – ' + BK.hm(end) + '（' + esc(BK.tzName()) + '）</div>' +
+    (moving ? '' : '<textarea id="note" maxlength="300" placeholder="这节课想练什么、有什么想问的？（选填）"></textarea>') +
+    '<div class="two"><button class="btn ghost" onclick="closeSheet()">再想想</button><button class="btn" id="ok">' + (moving ? '确认换时间' : '确认约课') + '</button></div>');
+  document.getElementById('ok').onclick = function () {
+    var btn = this; btn.disabled = true; btn.textContent = '提交中…';
+    var p = moving ? BK.call('st_move', { p_token: TOKEN, p_id: moving, p_start: t })
+                   : BK.call('st_book', { p_token: TOKEN, p_start: t, p_note: (document.getElementById('note') || {}).value || null });
+    p.then(function () {
+      closeSheet(); S.moving = null; toast(moving ? '已经换好时间 ✅' : '约好了 ✅ 到时候见'); load().then(function () { window.scrollTo(0, 0); });
+    }, function (e) { closeSheet(); toast(e.message, true); load(true); });
+  };
+}
+function startMove(id) { S.moving = id; render(true); var el = document.querySelector('.days'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function askCancel(id) {
+  var b = S.data.upcoming.filter(function (x) { return x.id === id; })[0];
+  sheet('<h3>确定取消这节课？</h3><div class="big">' + BK.full(b.start) + '</div><div class="note">取消后这个时间别人就能约了。想换时间的话用「改时间」更方便。</div>' +
+    '<div class="two"><button class="btn ghost" onclick="closeSheet()">不取消</button><button class="btn" id="ok" style="background:var(--bad)">确定取消</button></div>');
+  document.getElementById('ok').onclick = function () {
+    this.disabled = true;
+    BK.call('st_cancel', { p_token: TOKEN, p_id: id }).then(function () { closeSheet(); toast('已取消'); load(true); },
+      function (e) { closeSheet(); toast(e.message, true); load(true); });
+  };
+}
+function sheet(inner) {
+  closeSheet();
+  var bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
+  bg.innerHTML = '<div class="sheet">' + inner + '</div>';
+  bg.onclick = function (e) { if (e.target === bg) closeSheet(); };
+  document.body.appendChild(bg);
+}
+function closeSheet() { var s = document.getElementById('sheet'); if (s) s.remove(); }
+
+/* ---------- 提问 ---------- */
+function seenKey() { return 'book1seen:' + S.data.me.id; }
+function seenReply(p) { try { return (JSON.parse(localStorage.getItem(seenKey())) || []).indexOf(p.id) >= 0; } catch (e) { return false; } }
+function markReplies() {
+  var ids = S.data.mine.filter(function (p) { return p.reply; }).map(function (p) { return p.id; });
+  try { localStorage.setItem(seenKey(), JSON.stringify(ids)); } catch (e) {}
+}
+function qView() {
+  var d = S.data, h = '<p class="sub" style="margin-top:12px">课上没来得及问的、做作业卡住的、考试相关的，都可以写在这里。老师看到会回复你，一般 1–2 天内。<br>急事（比如马上要上课了）请直接微信。</p>';
+  h += '<textarea id="body" maxlength="2000" placeholder="例如：Task 2 结尾一定要写 In conclusion 吗？"></textarea>';
+  h += '<div class="row"><span class="chk">只有老师能看到你的名字</span><button class="btn" onclick="send(\'q\',this)">发送</button></div>';
+  var mine = d.mine.filter(function (p) { return p.kind === 'q'; });
+  if (mine.length) h += '<h2>我问过的</h2>' + mine.map(msgCard).join('');
+  if (d.faq.length) {
+    h += '<h2>常见问题</h2><p class="sub">老师挑出来的大家都会遇到的问题（不显示是谁问的）</p>' +
+      d.faq.map(function (f) { return '<details class="faq"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('');
+  }
+  return h;
+}
+function msgCard(p) {
+  return '<div class="msg"><div class="q">' + esc(p.body) + '</div><div class="meta">' + BK.md(p.at) + ' ' + BK.hm(p.at) + '</div>' +
+    (p.reply ? '<div class="a"><b>老师回复</b>' + esc(p.reply) + '</div>' : '<div class="wait">⏳ 老师还没回复</div>') + '</div>';
+}
+
+/* ---------- 意见 ---------- */
+function fbView() {
+  var d = S.data, h = '<p class="sub" style="margin-top:12px">觉得哪里讲得太快、作业太多太少、想多练哪一块、喜欢什么样的课……都可以说。<b style="color:var(--ink)">只有老师能看到。</b></p>';
+  h += '<textarea id="body" maxlength="2000" placeholder="例如：听力课节奏有点快，希望每题讲完再放下一段"></textarea>';
+  h += '<div class="row"><label class="chk"><input type="checkbox" id="anon"> 匿名发送</label><button class="btn" onclick="send(\'fb\',this)">发送</button></div>';
+  h += '<p class="sub" style="margin-top:8px">匿名发送的话，老师不知道是谁写的，你这里也不会保留记录。</p>';
+  var mine = d.mine.filter(function (p) { return p.kind === 'fb'; });
+  if (mine.length) h += '<h2>我提过的意见</h2>' + mine.map(msgCard).join('');
+  return h;
+}
+
+function send(kind, btn) {
+  var ta = document.getElementById('body'), v = ta.value.trim(), anon = !!(document.getElementById('anon') || {}).checked;
+  if (v.length < 2) { toast('先写点内容吧', true); return; }
+  btn.disabled = true; btn.textContent = '发送中…';
+  BK.call('st_post', { p_token: TOKEN, p_kind: kind, p_body: v, p_anon: anon }).then(function () {
+    toast(kind === 'q' ? '发好了，老师回复后这里会显示 ✅' : '收到啦，谢谢你 🙏'); load();
+  }, function (e) { btn.disabled = false; btn.textContent = '发送'; toast(e.message, true); });
+}
+
+load();
+// 回到页面时刷新一下（时间格可能被别人约走）
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.data && !document.getElementById('sheet')) load(true); });
+</script>
+</body>
+</html>
