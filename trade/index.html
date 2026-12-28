@@ -79,7 +79,6 @@ ul.weak li{margin:4px 0}
 .toast.on{opacity:1}
 .fade{animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root{--c-term:#7aa2ff;--c-ear:#c084fc;--c-call:#22d3ee;--c-react:#34d399;--c-speak:#fbbf24}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .pair .opt{justify-content:center;font-size:24px;font-weight:800;padding:22px 10px}
@@ -101,52 +100,114 @@ ul.weak li{margin:4px 0}
 .tick{display:inline-block;margin-left:6px;color:var(--ok);font-weight:800}
 .lv{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);margin-top:8px}
 .hide{display:none!important}
+.lvup{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.7);background:linear-gradient(140deg,#7aa2ff,#c084fc);color:#fff;font-weight:900;font-size:22px;padding:16px 24px;border-radius:22px;z-index:9;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 12px 40px rgba(122,162,255,.35)}
+.lvup.on{animation:pop 1.7s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+details.hint summary{list-style:none}details.hint summary::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
+<div class="lvup" id="lvup"></div>
 <audio id="au" preload="auto" playsinline></audio>
 <script>
 (function(){
-/* ======================= 题目 ======================= */
+/* ======================= 题目（分 3 级，由易到难） ======================= */
 // 术语：英文, 正确中文, 3 个干扰项
-const TERMS = [
- ['freight','运费',['货船','保险费','关税']],
- ['quotation','报价',['订单','发票','合同']],
- ['booking','订舱',['装货','付款','报关']],
- ['vessel','船舶',['集装箱','码头','仓库']],
- ['shipper','发货人',['船公司','收货人','货代']],
- ['consignee','收货人',['发货人','代理人','承运人']],
- ['port of loading','装货港',['目的港','中转港','卸货港']],
- ['40HQ','40 尺高柜',['40 尺普柜','20 尺普柜','40 尺冷柜']],
- ['reefer','冷藏集装箱',['开顶柜','框架柜','散货船']],
- ['ETD','预计离港时间',['预计到港时间','截关时间','实际到港时间']],
- ['ETA','预计到港时间',['预计离港时间','截单时间','提柜时间']],
- ['cut-off','截关 / 截止时间',['开船时间','提货时间','清关时间']],
- ['B/L (bill of lading)','提单',['装箱单','报关单','保险单']],
- ['packing list','装箱单',['价格单','提单','产地证']],
- ['commercial invoice','商业发票',['形式发票','付款通知','报价单']],
- ['customs clearance','清关',['海关查验','退税','关税']],
- ['surcharge','附加费',['基本运费','折扣','押金']],
- ['transshipment','转运',['直达','分批装运','退运']],
- ['FOB','船上交货（离岸价）',['成本加保险加运费（到岸价）','工厂交货','完税后交货']],
- ['CIF','成本、保险加运费（到岸价）',['船上交货（离岸价）','工厂交货','货交承运人']],
- ['demurrage','滞期费 / 滞箱费',['仓储费','装卸费','订舱费']],
- ['partial shipment','分批装运',['转运','整柜','拼箱']],
- ['L/C (letter of credit)','信用证',['电汇','托收','保函']],
- ['T/T','电汇',['信用证','现金','支票']]
-];
-// 耳朵辨音：音频, 两个选项, 正确序号, 对应的发音问题
+const TERMS = {
+ 1: [
+  ['price','价格',['数量','重量','日期']],
+  ['order','订单',['样品','价格','合同']],
+  ['container','集装箱',['仓库','卡车','码头']],
+  ['port','港口',['机场','工厂','仓库']],
+  ['customer','客户',['老板','同事','供应商']],
+  ['sample','样品',['订单','包装','价格']],
+  ['delivery','交货 / 送货',['付款','订货','退货']],
+  ['payment','付款',['报价','发货','折扣']],
+  ['warehouse','仓库',['办公室','码头','工厂']],
+  ['invoice','发票',['合同','订单','名片']]
+ ],
+ 2: [
+  ['quotation','报价',['订单','发票','合同']],
+  ['booking','订舱',['装货','付款','报关']],
+  ['freight','运费',['货船','保险费','关税']],
+  ['vessel','船舶',['集装箱','码头','仓库']],
+  ['shipper','发货人',['船公司','收货人','货代']],
+  ['consignee','收货人',['发货人','代理人','承运人']],
+  ['ETD','预计离港时间',['预计到港时间','截关时间','实际到港时间']],
+  ['ETA','预计到港时间',['预计离港时间','截单时间','提柜时间']],
+  ['cut-off','截关 / 截止时间',['开船时间','提货时间','清关时间']],
+  ['packing list','装箱单',['价格单','提单','产地证']],
+  ['40HQ','40 尺高柜',['40 尺普柜','20 尺普柜','40 尺冷柜']],
+  ['B/L (bill of lading)','提单',['装箱单','报关单','保险单']],
+  ['customs clearance','清关',['海关查验','退税','关税']]
+ ],
+ 3: [
+  ['FOB','船上交货（离岸价）',['成本加保险加运费（到岸价）','工厂交货','完税后交货']],
+  ['CIF','成本、保险加运费（到岸价）',['船上交货（离岸价）','工厂交货','货交承运人']],
+  ['demurrage','滞期费 / 滞箱费',['仓储费','装卸费','订舱费']],
+  ['surcharge','附加费',['基本运费','折扣','押金']],
+  ['transshipment','转运',['直达','分批装运','退运']],
+  ['reefer','冷藏集装箱',['开顶柜','框架柜','散货船']],
+  ['partial shipment','分批装运',['转运','整柜','拼箱']],
+  ['L/C (letter of credit)','信用证',['电汇','托收','保函']],
+  ['T/T','电汇',['信用证','现金','支票']],
+  ['LCL','拼箱',['整箱','散货','冷柜']],
+  ['free time','免费用箱期',['免费仓储','免运费','免检']]
+ ]
+};
+// 情景应对：场景, 选项, 正确序号
+const REACT = {
+ 1: [
+  ['客户：Thank you for your help!',["You're welcome.",'Yes, I help you.','No thanks.','Thank you too much.'],0],
+  ['客户：Nice to meet you.',['Nice to meet you, too.','Me too meet you.','Yes, nice.','I am nice.'],0],
+  ['I ___ for a shipping company.',['work','works','working','am work'],0],
+  ['The container ___ ready now.',['is','are','be','am'],0],
+  ['电话里没听清对方的名字，你说：',['What? Say again.','Sorry, could you spell your name for me, please?','Your name is difficult.','Spell me your name.'],1]
+ ],
+ 2: [
+  ['客户：Can you give me a quote for a 20GP from Shanghai to Los Angeles?',['Sure. When will the cargo be ready, and what is the commodity?','Yes, I give you price tomorrow.','OK. The vessel is delayed.','No, we are not have this route.'],0],
+  ['The goods ___ shipped yesterday.',['is','was','were','are'],2],
+  ['We look forward to ___ from you.',['hear','hearing','heard','be heard'],1],
+  ['客户问：When will the container arrive in Rotterdam?',['It arrive on May 3rd.','It will arrived on May 3rd.','It is expected to arrive on May 3rd.','It arriving on May 3rd.'],2],
+  ['客户问：How long does it take from Ningbo to Rotterdam?',['It takes about 30 days.','It need 30 days long.','It is 30 days take.','About 30 day.'],0]
+ ],
+ 3: [
+  ['船延误了，你要通知客户：',['Your shipment is late. It is not our problem.','The ship is slow, sorry.',"I'm sorry to let you know that the vessel is delayed by two days. I'll keep you updated.",'Delay two days, OK?'],2],
+  ['客户说：Your price is too high. 你想留住客户：',['This is the lowest price. Take it or leave it.','I understand. If you can ship four containers a month, we can offer a better rate.','Other company is more expensive.','Price is price.'],1],
+  ['邮件里催客户付款，最得体的是：',['Pay now.',"Why you don't pay?",'Kindly note that the payment is still outstanding. Could you please arrange it this week?','We need money quickly please.'],2],
+  ['We regret to inform you that the shipment ___ due to bad weather.',['has been delayed','delay','is delaying','delayed it'],0],
+  ['客户：The goods arrived damaged. 你先说：',["I'm very sorry to hear that. Could you send us some photos so we can check?","It's not our fault.",'Damaged is normal.','Please calm down and pay first.'],0]
+ ]
+};
+// 耳朵辨音（从易到难）：音频, 两个选项, 正确序号, 对应的发音问题
 const EAR = [
  ['p1',['ship','sheep'],0,'长短元音 i / iː'],
- ['p2',['west','vest'],1,'v / w'],
- ['p3',['right','light'],1,'l / r'],
  ['p4',['three','tree'],0,'th 音'],
- ['p5',['full','fool'],1,'长短元音 u / uː'],
- ['p6',['bad','bed'],1,'æ / e'],
  ['p7',['fourteen','forty'],1,'-teen / -ty 重音（数字）'],
- ['p8',['thirteen','thirty'],0,'-teen / -ty 重音（数字）']
+ ['p8',['thirteen','thirty'],0,'-teen / -ty 重音（数字）'],
+ ['p6',['bad','bed'],1,'æ / e'],
+ ['p5',['full','fool'],1,'长短元音 u / uː'],
+ ['p3',['right','light'],1,'l / r'],
+ ['p2',['west','vest'],1,'v / w']
+];
+// 听力 3 关：第 1 关听词，第 2 关听简单句，第 3 关听电话 + 工作长句
+const LIS1 = [
+ ['n1','你听到的数字是？',['15','50','5']],
+ ['n2','货从哪个港口走？',['Ningbo','Qingdao','Xiamen']],
+ ['n3','几个什么柜？',['2 × 40 尺柜','2 × 20 尺柜','4 × 20 尺柜']]
+];
+const LIS2 = [
+ ['s1','船周一开',['船周日开','船周一到','卡车周一走']],
+ ['s2','请今天把发票发给我',['请今天把样品寄给我','我今天把发票发给你','请明天发报价']],
+ ['s3','价格是两千美元',['价格是两百美元','价格是两万美元','价格是十二美元']]
+];
+const CLIP = [
+ ['c1','因为港口拥堵，船要晚 3 天',['因为天气不好，船要晚 3 天','船提前 3 天到港','港口 3 天后关闭']],
+ ['c2','请在周五前发提单草稿，方便核对',['请在周五前付清运费','提单周五才能出来','周五要开会核对细节']],
+ ['c3','这个价格月底前有效，不含目的港费用',['这个价格月底前有效，含目的港费用','下个月价格会上涨','目的港费用月底前要付']]
 ];
 // 听电话填订舱单：字段, 前缀, 后缀, 可接受答案
 const CALL = [
@@ -157,65 +218,70 @@ const CALL = [
  ['Rate per container','US$','',['1850','1,850','1 850']],
  ['Booking no.','NBH','',['7392']]
 ];
-// 听句选意：音频, 正确, 干扰
-const CLIP = [
- ['c1','因为港口拥堵，船要晚 3 天',['因为天气不好，船要晚 3 天','船提前 3 天到港','港口 3 天后关闭']],
- ['c2','请在周五前发提单草稿，方便核对',['请在周五前付清运费','提单周五才能出来','周五要开会核对细节']],
- ['c3','这个价格月底前有效，不含目的港费用',['这个价格月底前有效，含目的港费用','下个月价格会上涨','目的港费用月底前要付']]
-];
-// 情景应对：场景, 选项, 正确序号
-const REACT = [
- ['客户：Can you give me a quote for a 20GP from Shanghai to Los Angeles?',['Sure. When will the cargo be ready, and what is the commodity?','Yes, I give you price tomorrow.','OK. The vessel is delayed.','No, we are not have this route.'],0],
- ['电话里没听清对方的名字，你说：',['What? Say again.','Sorry, could you spell your name for me, please?','Your name is difficult.','Spell me your name.'],1],
- ['船延误了，你要通知客户：',['Your shipment is late. It is not our problem.','The ship is slow, sorry.','I\'m sorry to let you know that the vessel is delayed by two days. I\'ll keep you updated.','Delay two days, OK?'],2],
- ['客户说：Your price is too high. 你想留住客户：',['This is the lowest price. Take it or leave it.','I understand. If you can ship four containers a month, we can offer a better rate.','Other company is more expensive.','Price is price.'],1],
- ['The goods ___ shipped yesterday.',['is','was','were','are'],2],
- ['We look forward to ___ from you.',['hear','hearing','heard','be heard'],1],
- ['客户问：When will the container arrive in Rotterdam?',['It arrive on May 3rd.','It will arrived on May 3rd.','It is expected to arrive on May 3rd.','It arriving on May 3rd.'],2],
- ['邮件里催客户付款，最得体的是：',['Pay now.','Why you don\'t pay?','Kindly note that the payment is still outstanding. Could you please arrange it this week?','We need money quickly please.'],2]
-];
 // 口语录音
 const READ = `Good morning. This is ______ from the shipping department. I'm calling about your booking for three forty-foot containers from Qingdao to Valencia. The vessel will leave on Thursday, the thirteenth of March, and it should arrive at the port in about thirty days. We will send you the bill of lading and the commercial invoice very soon. If you have any questions about the rate or the local charges, please let me know. Thank you, and have a lovely weekend.`;
 const SPEAK = [
  {k:'s1', t:'🙋 自我介绍', max:90, d:'用英语介绍一下自己和工作，30–60 秒。说错了没关系，老师要听的是你现在真实的样子。',
-  hint:'可以说：名字 · 公司是做什么的 · 你的岗位 · 主要走哪些航线 / 卖什么货 · 做了多久 · 平时什么时候要用英语'},
+  hint:'可以说：名字 · 公司是做什么的 · 你的岗位 · 主要走哪些航线 / 卖什么货 · 做了多久 · 平时什么时候要用英语',
+  frame:'Hello, my name is ___.<br>I work at ___. We are a ___ company.<br>I am a ___ (sales / forwarder / ...).<br>We ship ___ to ___.<br>I have worked here for ___ years.'},
  {k:'s2', t:'📄 朗读一段航运文字', max:120, d:'慢慢读，读清楚就好。<b>这段录音会存档</b>，第 20 节和第 30 节课你再读同一段，前后一对比就能听出进步。',
-  read:true, hint:'空格处读你自己的名字。不会读的词就按你觉得的读法读，不要先查。'},
+  read:true, hint:'空格处读你自己的名字。不会读的词就按你觉得的读法读，实在读不出来就跳过，不要先查。'},
  {k:'s3', t:'🎭 回答客户', max:90, d:'先听客户说什么，然后像平时工作一样用英语回答他，30–60 秒。',
-  audio:'rp', hint:'客户要从宁波发一个 40 尺柜到鹿特丹，下周走，问报价和要多久。<br>报价和时间可以随便编，比如 US$2,300，大约 30 天。'}
+  audio:'rp', hint:'客户要从宁波发一个 40 尺柜到鹿特丹，下周走，问报价和要多久。<br>报价和时间可以随便编，比如 US$2,300，大约 30 天。',
+  frame:'Hi Mark, thank you for your inquiry.<br>The rate from Ningbo to Rotterdam is US$ ___ for one 40-foot container.<br>The transit time is about ___ days.<br>The next vessel leaves on ___.<br>Please let me know if you want to book.'}
 ];
 
-const STEPS = [{t:'info'},{t:'intro',s:'term'}]
- .concat(TERMS.map((_,i)=>({t:'term',i})))
- .concat([{t:'intro',s:'ear'}], EAR.map((_,i)=>({t:'ear',i})))
- .concat([{t:'intro',s:'call'},{t:'call'}], CLIP.map((_,i)=>({t:'clip',i})))
- .concat([{t:'intro',s:'react'}], REACT.map((_,i)=>({t:'react',i})))
- .concat([{t:'intro',s:'speak'}], SPEAK.map((_,i)=>({t:'speak',i})));
+const FLOW = ['info','term','ear','listen','react','speak'];
 const SECS = {
- term:['术语','📦','--c-term','24 个外贸航运常用词，选中文意思。没见过就选「不认识」，不要猜。'],
- ear:['耳朵辨音','👂','--c-ear','听一个单词（读两遍），选你听到的是哪一个。能听出来，才说得准。'],
- call:['听电话','📞','--c-call','听一通订舱电话，把订舱单填完整；再听 3 句工作中常听到的话。每段最多听 2 遍。'],
- react:['情景应对','💬','--c-react','工作中这样说对不对？8 道选择题，选最自然、最得体的说法。'],
+ term:['术语','📦','--c-term','先从最简单的词开始。连续答对就升级，题目会越来越难；没见过就选「不认识」，不要猜。'],
+ ear:['耳朵辨音','👂','--c-ear','听一个单词（读两遍），选你听到的是哪一个。从容易分的开始，越往后越难分。'],
+ listen:['听力闯关','🎧','--c-call','一共 3 关：先听单词和数字，再听简单句子，最后听一通真实的订舱电话。过一关才开下一关。'],
+ react:['情景应对','💬','--c-react','工作中这样说对不对？选最自然、最得体的说法。答对就升级。'],
  speak:['口语录音','🎙️','--c-speak','录 3 段语音：自我介绍、朗读、回答客户。老师会听你的发音和表达，定第一节课的重点。']
 };
-const SORDER = ['term','ear','call','react','speak'];
+const WEIGHT = {info:4, term:30, ear:14, listen:22, react:18, speak:12};
+const N_TERM = 15, N_REACT = 8;
 
 /* ======================= 工具 ======================= */
 const $ = id => document.getElementById(id), app = $('app'), au = $('au');
-const PK = 'trade1';
+const PK = 'trade2';
 let P = load();
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function load(){ try { return JSON.parse(localStorage.getItem(PK)) || null; } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(PK, JSON.stringify(P)); } catch(e){} }
-function fresh(){ P = {step:0, a:{}, plays:{}, opt:{}, rec:{}, t0:Date.now(), name:'海洋', role:'', use:[], hard:[], acc:''}; save(); }
+function fresh(){ P = {sec:0, sub:{}, plays:{}, rec:{}, t0:Date.now(), name:'海洋', role:'', use:[], hard:[], acc:''}; save(); }
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 1800); }
 function shuffle(a, seed){ a = a.slice(); let s = seed; for (let i = a.length-1; i > 0; i--){ s = (s*9301+49297)%233280; const j = Math.floor(s/233280*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const okAns = (v, acc) => acc.some(a => norm(a) === norm(v));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const secOf = st => st && (st.s || ({term:'term',ear:'ear',call:'call',clip:'call',react:'react',speak:'speak'})[st.t]);
-const progress = i => Math.round(Math.min(i, STEPS.length) / STEPS.length * 100);
+const stars = n => '⭐'.repeat(n) + '<span style="opacity:.28">' + '⭐'.repeat(3-n) + '</span>';
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(3-n);
+const asked = {};
+function confirmOnce(k, msg){ if (asked[k]) return true; asked[k] = 1; toast(msg); return false; }
+function lvup(html){ const e = $('lvup'); e.innerHTML = html; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(lvup.h); lvup.h = setTimeout(() => e.classList.remove('on'), 1700); }
 
+/* ---------- 进度：按部分加权，每部分内部按题数 ---------- */
+function frac(name){
+  const s = P.sub[name]; if (!s) return 0; if (s.done) return 1;
+  if (name === 'term') return s.hist.length / N_TERM;
+  if (name === 'react') return s.hist.length / N_REACT;
+  if (name === 'ear') return s.i / EAR.length;
+  if (name === 'listen') return ((s.stage-1) + s.i / (s.stage === 3 ? 4 : 3)) / 3;
+  if (name === 'speak') return s.i / SPEAK.length;
+  return 0;
+}
+function progress(){
+  let done = 0, all = 0;
+  FLOW.forEach((f, i) => { all += WEIGHT[f]; done += WEIGHT[f] * (i < P.sec ? 1 : i === P.sec ? frac(f) : 0); });
+  return Math.min(100, Math.round(done / all * 100));
+}
+function topbar(extra){
+  const f = FLOW[P.sec], nm = SECS[f], pct = progress();
+  return `<div class="top wrap" style="padding-bottom:12px"><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${nm ? nm[1]+' '+nm[0] : '基本信息'}</span><span>${extra ? extra + '　' : ''}${pct}%</span></div></div>`;
+}
+function go(){ au.pause(); save(); render(); window.scrollTo(0,0); }
+function nextSec(){ P.sec++; go(); }
 /* ---------- 音频（点一下才播放，兼容微信） ---------- */
 let playing = null;
 function play(key, btn, max){
@@ -251,40 +317,33 @@ function pickType(){ const ts = ['audio/mp4','audio/aac','audio/webm;codecs=opus
 const extOf = t => /mp4|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : 'webm';
 function fileName(k){ const sp = SPEAK.find(s => s.k === k); const r = RECS[k]; return `${P.name||'学员'}_课前测试_${SPEAK.indexOf(sp)+1}${sp.t.replace(/^\S+\s/,'')}.${r ? r.ext : 'm4a'}`; }
 
-/* ---------- 顶部进度 ---------- */
-function topbar(){
-  const st = STEPS[P.step], s = secOf(st), pct = progress(P.step), nm = s ? SECS[s] : null;
-  return `<div class="top wrap" style="padding-bottom:12px"><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${nm ? nm[1]+' '+nm[0] : '基本信息'}</span><span>${pct}%</span></div></div>`;
-}
-function next(){ au.pause(); P.step++; save(); render(); window.scrollTo(0,0); }
-
 /* ======================= 页面 ======================= */
 function welcome(){
+  const p = P ? progress() : 0;
   app.innerHTML = `<main class="wrap fade">
-   <div class="hero"><div class="em">🚢</div><h1>外贸航运英语<br>课前测试</h1><p class="mute">大约 15 分钟。测完老师就知道你现在哪里强、哪里弱，第一节课直接从你最需要的地方开始。</p></div>
-   <div class="steps"><div><b>📦 术语</b>24 个常用词</div><div><b>👂 辨音</b>听单词选一个</div><div><b>📞 听电话</b>填一张订舱单</div><div><b>💬 情景应对</b>8 道选择题</div><div><b>🎙️ 录音</b>介绍 · 朗读 · 回答客户</div><div><b>📮 结果</b>一键发给老师</div></div>
+   <div class="hero"><div class="em">🚢</div><h1>外贸航运英语<br>课前测试</h1><p class="mute">大约 15 分钟。题目<b style="color:var(--ink)">从简单开始</b>，答对越多越难，答错了会自动变简单，不会一上来就卡住。测完老师就知道你现在在哪里，第一节课直接从你最需要的地方开始。</p></div>
+   <div class="steps"><div><b>📦 术语</b>3 级，答对升级</div><div><b>👂 辨音</b>听单词选一个</div><div><b>🎧 听力闯关</b>单词 → 句子 → 电话</div><div><b>💬 情景应对</b>3 级，答对升级</div><div><b>🎙️ 录音</b>介绍 · 朗读 · 回答客户</div><div><b>📮 结果</b>一键发给老师</div></div>
    ${P && P.res ? `<button class="big" id="seeRes">看我的测试结果</button><button class="ghost" id="restart">重新测一次</button>` :
-     P && P.step > 0 ? `<button class="big" id="go">继续上次的测试（${progress(P.step)}%）</button><button class="ghost" id="restart">从头开始</button>` : `<button class="big" id="go">开始 →</button>`}
+     P && P.sec > 0 ? `<button class="big" id="go">继续上次的测试（${p}%）</button><button class="ghost" id="restart">从头开始</button>` : `<button class="big" id="go">开始 →</button>`}
    <div class="hint" style="margin-top:14px">🎧 请戴耳机或找个安静的地方，后面要听音频、录音。<br>📱 建议用手机自带浏览器（Safari / Chrome）打开，录音最稳定。在微信里打开也可以，录不了的话会告诉你怎么办。<br>⏸ 中途退出没关系，下次打开会接着做。</div>
   </main>`;
-  const go = $('go'); if (go) go.onclick = () => { if (!P) fresh(); render(); };
+  const g = $('go'); if (g) g.onclick = () => { if (!P) fresh(); render(); };
   const rs = $('restart'); if (rs) rs.onclick = () => { if (!P || !P.res || confirmOnce('rs', '再点一次确认：重新测会清掉这次结果')) { fresh(); render(); } };
   const sr = $('seeRes'); if (sr) sr.onclick = () => result();
 }
-const asked = {};
-function confirmOnce(k, msg){ if (asked[k]) return true; asked[k] = 1; toast(msg); return false; }
-
 function render(){
   if (!P) return welcome();
   if (P.res) return result();
-  const st = STEPS[P.step];
-  if (!st) return finish();
-  ({info, intro, term, ear, call, clip, react, speak})[st.t](st);
+  const f = FLOW[P.sec];
+  if (!f) return finish();
+  if (f === 'info') return info();
+  const s = P.sub[f];
+  if (!s) return intro(f);
+  if (s.done) return secDone(f);
+  ({term, ear, listen, react, speak})[f](s);
 }
 
-function chips(id, list, multi){
-  return `<div class="chips" id="${id}">${list.map(([v,l]) => `<button class="chip" data-v="${v}">${l}</button>`).join('')}</div>`;
-}
+function chips(id, list){ return `<div class="chips" id="${id}">${list.map(([v,l]) => `<button class="chip" data-v="${v}">${l}</button>`).join('')}</div>`; }
 function wireChips(id, key, multi, onChange){
   document.querySelectorAll(`#${id} .chip`).forEach(b => {
     const v = b.dataset.v, on = () => multi ? P[key].includes(v) : P[key] === v;
@@ -302,8 +361,8 @@ function info(){
    <h2>先认识一下 👋</h2><p class="mute small">这些只给老师看，帮老师选对话场景。</p>
    <label class="f">怎么称呼你</label><input class="t" id="nm" value="${esc(P.name)}" maxlength="20" autocomplete="off">
    <label class="f">你的岗位</label>${chips('role', ROLES)}
-   <label class="f">你主要在哪里用英语？<span class="mute small">（可多选）</span></label>${chips('use', USES, 1)}
-   <label class="f">现在最头疼的？<span class="mute small">（可多选）</span></label>${chips('hard', HARDS, 1)}
+   <label class="f">你主要在哪里用英语？<span class="mute small">（可多选）</span></label>${chips('use', USES)}
+   <label class="f">现在最头疼的？<span class="mute small">（可多选）</span></label>${chips('hard', HARDS)}
    <label class="f">想练哪种口音？</label>${chips('acc', ACCS)}
    <button class="big" id="nx" disabled>下一步 →</button>
   </main>`;
@@ -311,83 +370,155 @@ function info(){
   $('nm').oninput = () => { P.name = $('nm').value.trim(); save(); chk(); };
   wireChips('role', 'role', 0, chk); wireChips('use', 'use', 1); wireChips('hard', 'hard', 1); wireChips('acc', 'acc', 0, chk);
   chk();
-  $('nx').onclick = next;
+  $('nx').onclick = nextSec;
 }
-function intro(st){
-  const [n, em, c, d] = SECS[st.s], k = SORDER.indexOf(st.s) + 1;
+const INIT = {
+  term: () => ({lv:1, up:0, peak:1, hist:[], cur:null, miss1:0, streak:0}),
+  react: () => ({lv:1, up:0, peak:1, hist:[], cur:null, miss1:0, streak:0}),
+  ear: () => ({i:0, a:[]}),
+  listen: () => ({stage:1, i:0, sc:[0,0,0], a:{}, call:{}, gate:0}),
+  speak: () => ({i:0})
+};
+function intro(f){
+  const [n, em, c, d] = SECS[f], k = FLOW.indexOf(f);
   app.innerHTML = topbar() + `<main class="wrap fade"><div class="hero" style="padding-top:28px"><div class="em">${em}</div>
    <div class="sec" style="--c:var(${c});margin-top:16px">第 ${k} / 5 部分</div><h1>${n}</h1><p class="mute">${d}</p></div>
    <button class="big" id="nx">开始 →</button></main>`;
-  $('nx').onclick = next;
+  $('nx').onclick = () => { P.sub[f] = INIT[f](); go(); };
 }
-function choiceStep(sec, head, opts, seed, cb, idk){
+function secDone(f){
+  const s = P.sub[f], [n, em, c] = SECS[f];
+  let big = '', line = '';
+  if (f === 'term' || f === 'react'){
+    const ok = s.hist.filter(h => h[2]).length;
+    big = `<div style="font-size:34px;margin:10px 0 2px">${stars(s.peak)}</div>`;
+    line = `最高到了 <b>第 ${s.peak} 级</b>，答对 ${ok} / ${s.hist.length} 题。${s.early ? '后面的难题上课一起学 💪' : s.peak === 3 ? '已经到最难一级了 👏' : ''}`;
+  } else if (f === 'ear'){
+    const ok = s.a.filter((x, i) => x === EAR[i][2]).length;
+    big = `<div class="clock" style="font-size:40px;margin:12px 0 4px">${ok} / ${EAR.length}</div>`;
+    line = ok >= 7 ? '耳朵很灵 👂 分得清的音，嘴巴也更容易说准。' : '分不清的音，上课会一个一个练，先听准再说准。';
+  } else if (f === 'listen'){
+    const reach = s.gate ? s.stage - 1 : 3;
+    big = `<div style="font-size:30px;margin:10px 0 2px">${'🏅'.repeat(Math.max(0, reach))}<span style="opacity:.25">${'🏅'.repeat(3 - Math.max(0, reach))}</span></div>`;
+    line = s.gate ? (reach === 0 ? '第 1 关有点难，没关系，听力上课从最基础的数字和单词开始练。' : `闯过了 <b>${reach}</b> 关。后面的${reach === 1 ? '句子和电话' : '电话'}上课一起练 💪`) : '3 关全部闯完 🎉';
+  }
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="hero" style="padding-top:30px;text-align:center"><div class="em">${em}</div>
+   <div class="sec" style="--c:var(${c});margin-top:14px">${n} 完成 ✓</div>${big}<p style="margin-top:8px">${line}</p></div>
+   <button class="big" id="nx">${P.sec >= FLOW.length - 1 ? '看结果 →' : '下一部分 →'}</button></main>`;
+  $('nx').onclick = nextSec;
+}
+function choiceStep(sec, head, opts, seed, cb, idk, extra){
   const c = SECS[sec][2];
   const order = shuffle(opts.map((_,i)=>i), seed);
-  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">${SECS[sec][1]} ${SECS[sec][0]}</div>${head}
+  app.innerHTML = topbar(extra) + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">${SECS[sec][1]} ${SECS[sec][0]}</div>${head}
    <div class="opts">${order.map((i,j) => `<button class="opt" data-i="${i}"><span class="k">${'ABCD'[j]}</span><span>${esc(opts[i])}</span></button>`).join('')}
    ${idk ? `<button class="opt idk" data-i="-1">${idk}</button>` : ''}</div></main>`;
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => { b.style.borderColor = 'var(--acc)'; setTimeout(() => cb(+b.dataset.i), 130); });
 }
-function term(st){
-  const [w, ok, bad] = TERMS[st.i];
-  choiceStep('term', `<div class="mute small" style="margin-top:14px">${st.i+1} / ${TERMS.length}</div><div class="word" style="font-size:${w.length > 14 ? 30 : 40}px">${esc(w)}</div><p class="mute" style="text-align:center">是什么意思？</p>`,
-    [ok].concat(bad), st.i*7+3, i => { P.a['t'+st.i] = i; next(); }, '🤷 不认识');
+
+/* ---------- 自适应：连续答对升级，答错降级 ---------- */
+function pickItem(s, POOL){
+  const used = new Set(s.hist.map(h => h[0]));
+  for (const lv of [s.lv, s.lv - 1, s.lv + 1, s.lv - 2, s.lv + 2]){
+    if (!POOL[lv]) continue;
+    const left = POOL[lv].map((_, i) => lv + '-' + i).filter(id => !used.has(id));
+    if (left.length) return left[(s.hist.length * 7 + 3) % left.length];
+  }
+  return null;
 }
-function ear(st){
-  const [k, opts, , ] = EAR[st.i], c = SECS.ear[2];
+const itemOf = (POOL, id) => { const [lv, i] = id.split('-').map(Number); return [POOL[lv][i], lv]; };
+function answer(f, s, POOL, ok, choice, N, upAfter, stop1){
+  const [, lv] = itemOf(POOL, s.cur);
+  s.hist.push([s.cur, lv, ok ? 1 : 0, choice]); s.cur = null;
+  if (ok){
+    s.streak++; s.up++;
+    if (s.up >= upAfter && s.lv < 3){ s.lv++; s.up = 0; s.peak = Math.max(s.peak, s.lv); lvup(`⬆ 升级！难度 ${stars(s.lv)}`); }
+    else if (s.streak >= 3 && s.streak % 3 === 0) lvup(`🔥 连对 ${s.streak} 题`);
+  } else {
+    s.streak = 0; s.up = 0;
+    if (s.lv > 1) s.lv--; else s.miss1++;
+  }
+  if (s.hist.length >= N || s.miss1 >= stop1 || !pickItem(s, POOL)){ s.done = 1; s.early = s.hist.length < N; }
+  go();
+}
+function badgeLine(s){ return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="mute small">第 ${s.hist.length + 1} 题</span><span class="lv">难度 ${stars(s.lv)}${s.streak >= 2 ? `　🔥${s.streak}` : ''}</span></div>`; }
+function term(s){
+  if (!s.cur){ s.cur = pickItem(s, TERMS); save(); }
+  const [[w, ok, bad]] = itemOf(TERMS, s.cur);
+  choiceStep('term', `${badgeLine(s)}<div class="word" style="font-size:${w.length > 14 ? 30 : 40}px">${esc(w)}</div><p class="mute" style="text-align:center">是什么意思？</p>`,
+    [ok].concat(bad), s.hist.length * 7 + 3, i => answer('term', s, TERMS, i === 0, i, N_TERM, 2, 4), '🤷 不认识');
+}
+function react(s){
+  if (!s.cur){ s.cur = pickItem(s, REACT); save(); }
+  const [[q, opts, ans]] = itemOf(REACT, s.cur);
+  const isGap = q.includes('___'), cust = q.startsWith('客户');
+  const head = badgeLine(s) + (isGap
+    ? `<p class="q">${esc(q).replace('___','<span class="blank"></span>')}</p><p class="mute small">选正确的填空</p>`
+    : `<div class="dlg">${esc(q).replace(/^(客户：|客户问：|客户说：)/,'<div class="who">CUSTOMER</div>')}</div><p class="mute small" style="margin-top:10px">${cust ? '你怎么回？选最自然、最专业的一句' : '选最合适的一句'}</p>`);
+  choiceStep('react', head, opts, s.hist.length * 13 + 5, i => answer('react', s, REACT, i === ans, i, N_REACT, 1, 3));
+}
+function ear(s){
+  const [k, opts] = EAR[s.i], c = SECS.ear[2];
   app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">👂 耳朵辨音</div>
-   <div class="mute small" style="margin-top:14px">${st.i+1} / ${EAR.length}</div><p class="q">你听到的是哪个词？</p>
+   <div class="mute small" style="margin-top:14px">${s.i+1} / ${EAR.length}${s.i >= 6 ? '　· 最难的两组 💪' : ''}</div><p class="q">你听到的是哪个词？</p>
    ${playBtn(k, '播放（同一个词读两遍）', 2)}
    <div class="pair">${opts.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
    <p class="mute small" style="margin-top:12px;text-align:center">听不出来也要选一个，凭感觉就行</p></main>`;
   wirePlay();
   document.querySelectorAll('.pair .opt').forEach(b => b.onclick = () => {
     if (!P.plays[k]) return toast('先点上面的 ▶ 听一下');
-    b.style.borderColor = 'var(--acc)'; setTimeout(() => { P.a['e'+st.i] = +b.dataset.i; next(); }, 130);
+    b.style.borderColor = 'var(--acc)';
+    setTimeout(() => { s.a[s.i] = +b.dataset.i; s.i++; if (s.i >= EAR.length) s.done = 1; go(); }, 130);
   });
 }
-function call(){
-  const c = SECS.call[2], v = P.opt.call || {};
-  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">📞 听电话 · 订舱</div>
-   <p class="q">客户 Mark 打电话给货代 Amy 订舱。边听边填订舱单。</p><p class="mute small">数字直接写阿拉伯数字就行。最多听 2 遍，可以先看一眼要填什么再播放。</p>
+
+/* ---------- 听力闯关 ---------- */
+function stageHead(s){ return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="mute small">第 ${s.stage} 关 · ${['听单词','听句子','听电话'][s.stage-1]}</span><span class="lv">${'🏅'.repeat(s.stage - 1)}${'⚪'.repeat(4 - s.stage)}</span></div>`; }
+function listen(s){
+  if (s.stage === 3 && s.i === 0) return callForm(s);
+  const set = s.stage === 1 ? LIS1 : s.stage === 2 ? LIS2 : CLIP, idx = s.stage === 3 ? s.i - 1 : s.i;
+  const [k, q, opts] = s.stage === 1 ? [LIS1[idx][0], LIS1[idx][1], LIS1[idx][2]] : [set[idx][0], '对方说的是什么意思？', [set[idx][1]].concat(set[idx][2])];
+  choiceStep('listen', `${stageHead(s)}<p class="q">${q}</p>${playBtn(k, '播放', 2)}`, opts, s.stage * 17 + idx * 5, i => {
+    const ok = i === 0; s.a[k] = i; if (ok) s.sc[s.stage-1]++;
+    s.i++;
+    const last = s.stage === 3 ? s.i > CLIP.length : s.i >= set.length;
+    if (last){
+      if (s.stage === 3){ s.done = 1; }
+      else if (s.sc[s.stage-1] >= 2){ s.stage++; s.i = 0; lvup(`🏅 过关！进入第 ${s.stage} 关`); }
+      else { s.gate = 1; s.done = 1; }
+    }
+    go();
+  }, s.stage === 1 ? null : '🤷 没听懂');
+  wirePlay();
+  document.querySelectorAll('.opt').forEach(b => { const f = b.onclick; b.onclick = () => P.plays[k] ? f() : toast('先点 ▶ 听一下'); });
+}
+function callForm(s){
+  const c = SECS.listen[2], v = s.call;
+  app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">🎧 听力闯关</div>${stageHead(s)}
+   <p class="q">最后一关 🔥 客户 Mark 打电话给货代 Amy 订舱。边听边填订舱单。</p><p class="mute small">数字直接写阿拉伯数字就行。最多听 2 遍，可以先看一眼要填什么再播放。填不出来的空着也行。</p>
    ${playBtn('call', '播放电话录音（约 40 秒）', 2)}
    <div class="passage" style="padding-bottom:6px"><h3>📝 Booking Form · Blue Ocean Logistics</h3>
    <div class="form">${CALL.map(([f, pre, post], i) => `<div class="row"><span>${i+1}. ${f}</span><span style="display:flex;align-items:center;gap:6px">${pre ? `<span class="mute small" style="flex:none">${pre}</span>` : ''}<input id="cf${i}" value="${esc(v[i]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${i===1?'text':'numeric'}">${post ? `<span class="mute small" style="flex:none">${post}</span>` : ''}</span></div>`).join('')}</div></div>
    <button class="big" id="nx">提交 →</button></main>`;
   wirePlay();
-  CALL.forEach((_, i) => $('cf'+i).oninput = () => { P.opt.call = P.opt.call || {}; P.opt.call[i] = $('cf'+i).value; save(); });
+  CALL.forEach((_, i) => $('cf'+i).oninput = () => { s.call[i] = $('cf'+i).value; save(); });
   $('nx').onclick = () => {
     if (!P.plays.call) return toast('先点 ▶ 听电话');
     const empty = CALL.filter((_, i) => !$('cf'+i).value.trim()).length;
     if (empty && !confirmOnce('call', `还有 ${empty} 格没填，再点一次提交`)) return;
-    CALL.forEach((x, i) => P.a['c'+i] = okAns($('cf'+i).value, x[3]) ? 1 : 0); next();
+    s.callOk = CALL.map((x, i) => okAns($('cf'+i).value, x[3]) ? 1 : 0);
+    s.i = 1; go();
   };
 }
-function clip(st){
-  const [k, ok, bad] = CLIP[st.i];
-  choiceStep('call', `<div class="mute small" style="margin-top:14px">短句 ${st.i+1} / ${CLIP.length}</div><p class="q">对方说的是什么意思？</p>${playBtn(k, '播放', 2)}`,
-    [ok].concat(bad), st.i*5+11, i => { P.a['l'+st.i] = i; next(); }, '🤷 没听懂');
-  wirePlay();
-  document.querySelectorAll('.opt').forEach(b => { const f = b.onclick; b.onclick = () => P.plays[k] ? f() : toast('先点 ▶ 听一下'); });
-}
-function react(st){
-  const [q, opts, ans] = REACT[st.i];
-  const isGap = q.includes('___');
-  const head = `<div class="mute small" style="margin-top:14px">${st.i+1} / ${REACT.length}</div>` + (isGap
-    ? `<p class="q">${esc(q).replace('___','<span class="blank"></span>')}</p><p class="mute small">选正确的填空</p>`
-    : `<div class="dlg">${esc(q).replace(/^(客户：)/,'<div class="who">CUSTOMER</div>')}</div><p class="mute small" style="margin-top:10px">${q.startsWith('客户：') ? '你怎么回？选最自然、最专业的一句' : '选最合适的一句'}</p>`);
-  const order = opts.map((_,i)=>i); // 内部打乱
-  choiceStep('react', head, opts, st.i*13+5, i => { P.a['r'+st.i] = i; next(); });
-}
-
-/* ---------- 录音页 ---------- */
-function speak(st){
+function speak(s){
+  const st = s, low = isLow();
   const sp = SPEAK[st.i], c = SECS.speak[2], k = sp.k;
   app.innerHTML = topbar() + `<main class="wrap fade"><div class="sec" style="--c:var(${c})">🎙️ 口语录音 ${st.i+1} / ${SPEAK.length}</div>
    <h2 style="margin-top:12px">${sp.t}</h2><p class="mute">${sp.d}</p>
    ${sp.audio ? playBtn(sp.audio, '听客户说（可听 3 遍）', 3) : ''}
    ${sp.read ? `<div class="read">${esc(READ).replace('______','<b style="color:var(--c-speak)">（你的名字）</b>')}</div>` : ''}
    <div class="hint">💡 ${sp.hint}</div>
+   ${sp.frame ? `<details class="hint" ${low ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;color:var(--ink)">🧩 需要句子模板？${low ? '照着填空说就行' : '点开看看'}</summary><div style="margin-top:8px;line-height:1.8;color:var(--ink)">${sp.frame}</div></details>` : ''}
    <div class="rec" id="rec">
      <button class="mic" id="mic">🎙️</button>
      <div class="clock" id="clk">0:00</div><div class="mute small" id="rs">点话筒开始录音（最长 ${Math.round(sp.max/60*10)/10} 分钟）</div>
@@ -439,8 +570,8 @@ function speak(st){
   $('redo').onclick = () => { $('mic').onclick(); };
   $('dl').onclick = () => saveRec(k);
   $('wx').onclick = () => { P.rec[k] = -1; save(); $('nx').disabled = false; toast('好的 ✓'); };
-  $('skip').onclick = () => { stop(); if (!P.rec[k]) P.rec[k] = 0; next(); };
-  $('nx').onclick = () => { if (mr && mr.state === 'recording') return toast('先点 ■ 停止录音'); next(); };
+  $('skip').onclick = () => { stop(); if (!P.rec[k]) P.rec[k] = 0; nxSpeak(s); };
+  $('nx').onclick = () => { if (mr && mr.state === 'recording') return toast('先点 ■ 停止录音'); nxSpeak(s); };
 }
 async function saveRec(k){
   const r = await getRec(k); if (!r) return toast('这一段没有录音');
@@ -453,56 +584,65 @@ async function saveRec(k){
   toast('已保存，到微信里点 ＋ → 文件 发给老师');
 }
 
+function nxSpeak(s){ s.i++; if (s.i >= SPEAK.length){ s.done = 1; P.sec++; } go(); }
+function isLow(){ const t = P.sub.term, r = P.sub.react; return (t && t.peak <= 1) || (r && r.peak <= 1) || (P.sub.listen && P.sub.listen.gate && P.sub.listen.stage <= 2); }
+
 /* ======================= 结果 ======================= */
+function tierStats(s, POOL){
+  const t = {1:[0,0],2:[0,0],3:[0,0]};
+  s.hist.forEach(h => { t[h[1]][1]++; t[h[1]][0] += h[2]; });
+  let lv = 0; for (const k of [1,2,3]) if (t[k][1] >= 2 && t[k][0] / t[k][1] >= 0.5) lv = k;
+  if (!lv && t[1][0] > 0) lv = 1;
+  const wrong = s.hist.filter(h => !h[2]).map(h => itemOf(POOL, h[0])[0][0]);
+  const idk = s.hist.filter(h => h[3] === -1).length;
+  return {t, lv, wrong, idk, ok: s.hist.filter(h => h[2]).length, n: s.hist.length, peak: s.peak};
+}
 function score(){
-  const a = P.a, r = {};
-  r.term = TERMS.filter((t,i) => a['t'+i] === 0).length;
-  r.termWrong = TERMS.filter((t,i) => a['t'+i] !== 0).map((t,i) => t[0]);
-  r.termIdk = TERMS.filter((t,i) => a['t'+i] === -1).length;
-  r.ear = EAR.filter((e,i) => a['e'+i] === e[2]).length;
-  r.earWrong = [...new Set(EAR.filter((e,i) => a['e'+i] !== e[2]).map(e => e[3]))];
-  r.earPairs = EAR.filter((e,i) => a['e'+i] !== e[2]).map(e => e[1].join('/'));
-  r.call = CALL.filter((c,i) => a['c'+i]).length;
-  r.callWrong = CALL.map((c,i) => a['c'+i] ? null : `${c[0]}（填了「${(P.opt.call||{})[i]||'空'}」，应为 ${c[1] ? c[1]+' ' : ''}${c[3][0]}）`).filter(Boolean);
-  r.clip = CLIP.filter((c,i) => a['l'+i] === 0).length;
-  r.react = REACT.filter((q,i) => a['r'+i] === q[2]).length;
-  r.reactWrong = REACT.map((q,i) => a['r'+i] === q[2] ? null : `${i+1}. ${q[0].replace(/^客户：/,'')}`).filter(Boolean);
-  const pct = (r.term/24*25 + r.ear/8*20 + (r.call+r.clip)/9*30 + r.react/8*25);
-  r.pct = Math.round(pct);
-  r.lv = pct >= 75 ? 'C' : pct >= 45 ? 'B' : 'A';
-  // 第一节课重点
+  const S = P.sub, r = {};
+  r.term = tierStats(S.term, TERMS);
+  r.react = tierStats(S.react, REACT);
+  r.react.wrong = S.react.hist.filter(h => !h[2]).map(h => itemOf(REACT, h[0])[0][0].replace(/^客户(问|说)?：/,''));
+  r.ear = EAR.filter((e,i) => S.ear.a[i] === e[2]).length;
+  r.earWrong = [...new Set(EAR.filter((e,i) => S.ear.a[i] !== e[2]).map(e => e[3]))];
+  r.earPairs = EAR.filter((e,i) => S.ear.a[i] !== e[2]).map(e => e[1].join('/'));
+  const Ls = S.listen;
+  r.lis = {sc: Ls.sc, reach: Ls.gate ? Ls.stage - 1 : 3, call: Ls.callOk ? Ls.callOk.reduce((a,b) => a+b, 0) : null};
+  r.lis.callWrong = Ls.callOk ? CALL.map((c,i) => Ls.callOk[i] ? null : `${c[0]}（填了「${Ls.call[i]||'空'}」，应为 ${c[1] ? c[1]+' ' : ''}${c[3][0]}）`).filter(Boolean) : [];
+  // 听力等级 0–3：第 3 关要电话 ≥4/6 且长句 ≥2/3 才算 3
+  r.lis.lv = r.lis.reach < 3 ? r.lis.reach : (r.lis.call >= 4 && Ls.sc[2] >= 2 ? 3 : 2);
+  const avg = (r.term.lv + r.lis.lv + r.react.lv) / 3;
+  r.lv = avg >= 2.4 ? 'C' : avg >= 1.4 ? 'B' : 'A';
   const f = [];
   if (r.earWrong.length) f.push(['🗣️','发音 / 辨音', r.earWrong.slice(0,3).join('、')]);
-  if (r.call + r.clip < 7) f.push(['📞','听力', r.call < 5 ? '电话里的数字、日期、单号' : '工作中的整句意思']);
-  if (r.term < 18) f.push(['📦','术语', `${24 - r.term} 个术语要补上`]);
-  if (r.react < 6) f.push(['💬','表达', '说得更自然、更礼貌（询价、坏消息、催款）']);
+  if (r.lis.lv < 3) f.push(['🎧','听力', r.lis.reach === 0 ? '先听准单词和数字' : r.lis.reach === 1 ? '听懂简单的工作句子' : '电话里的数字、日期、单号']);
+  if (r.term.lv < 3) f.push(['📦','术语', r.term.lv <= 1 ? '先学最常用的外贸基础词' : '订舱、单证、贸易术语（FOB / CIF 等）']);
+  if (r.react.lv < 3) f.push(['💬','表达', r.react.lv <= 1 ? '先把简单的工作句子说对' : '说得更自然、更礼貌（坏消息、砍价、催款）']);
   r.focus = f;
   return r;
 }
 const LVN = {A:'起步', B:'基础', C:'进阶'};
-const LVD = {A:'先把最常用的术语和句子说出口，发音一个一个改。', B:'基本能沟通，重点练听数字和把话说得更自然、更专业。', C:'底子不错，重点练难对话：谈价、投诉索赔、视频会议，顺带打磨口音。'};
-function finish(){
-  P.res = score(); P.done = Date.now(); P.d = today(); save(); result();
-}
+const LVD = {A:'先把最常用的术语和句子说出口，发音一个一个改，慢慢来。', B:'基本能沟通，重点练听数字和把话说得更自然、更专业。', C:'底子不错，重点练难对话：谈价、投诉索赔、视频会议，顺带打磨口音。'};
+function finish(){ P.res = score(); P.done = Date.now(); P.d = today(); save(); result(); }
 function reportText(){
   const r = P.res, rec = SPEAK.map((s,i) => `${i+1}. ${s.t.replace(/^\S+\s/,'')}：${P.rec[s.k] > 0 ? `已录 ${P.rec[s.k]} 秒` : P.rec[s.k] === -1 ? '已用微信语音发' : '跳过'}`).join('　');
   const mins = Math.max(1, Math.round((P.done - P.t0) / 60000));
-  return `【外贸航运英语 · 课前测试】
+  const tiers = st => [1,2,3].map(k => st.t[k][1] ? `${k}级 ${st.t[k][0]}/${st.t[k][1]}` : null).filter(Boolean).join('，');
+  const L3 = r.lis.reach === 3 ? `　电话 ${r.lis.call}/6 · 长句 ${r.lis.sc[2]}/3` : '';
+  return `【外贸航运英语 · 课前测试（自适应）】
 姓名：${P.name}　日期：${P.d}　用时：约 ${mins} 分钟
 岗位：${L(ROLES, P.role)}　口音：${L(ACCS, P.acc)}
 用英语：${P.use.map(v => L(USES, v)).join('、') || '—'}
 最头疼：${P.hard.map(v => L(HARDS, v)).join('、') || '—'}
 
-总评：${r.lv} ${LVN[r.lv]}（${r.pct}/100）
-📦 术语 ${r.term}/24（不认识 ${r.termIdk} 个）
-👂 辨音 ${r.ear}/8
-📞 听电话 ${r.call}/6 · 短句 ${r.clip}/3
-💬 情景应对 ${r.react}/8
+总评：${r.lv} ${LVN[r.lv]}
+📦 术语：${starsTxt(r.term.lv)} 稳定在第 ${r.term.lv} 级，最高到 ${r.term.peak} 级（${tiers(r.term)}；不认识 ${r.term.idk} 个）
+👂 辨音：${r.ear}/8
+🎧 听力：闯过 ${r.lis.reach}/3 关（单词 ${r.lis.sc[0]}/3${r.lis.reach >= 1 ? ` · 句子 ${r.lis.sc[1]}/3` : ''}${L3}）
+💬 情景：${starsTxt(r.react.lv)} 稳定在第 ${r.react.lv} 级，最高到 ${r.react.peak} 级（${tiers(r.react)}）
 
-术语没对：${r.termWrong.join('，') || '无'}
+术语没对：${r.term.wrong.join('，') || '无'}
 辨音错的：${r.earPairs.join('，') || '无'}${r.earWrong.length ? `（${r.earWrong.join('；')}）` : ''}
-订舱单错的：${r.callWrong.join('；') || '无'}
-情景错的：${r.reactWrong.join('；') || '无'}
+${r.lis.reach === 3 ? `订舱单错的：${r.lis.callWrong.join('；') || '无'}\n` : ''}情景错的：${r.react.wrong.join('；') || '无'}
 
 录音：${rec}`;
 }
@@ -513,18 +653,18 @@ function copy(t){
 function fallback(t, done){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = 0; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('请长按下面的文字复制'); } ta.remove(); }
 function result(){
   const r = P.res;
-  const sk = (n, cvar, v, max) => `<div class="sk"><span>${n}</span><div class="tr"><i style="width:${Math.round(Math.min(1, v/max)*100)}%;--c:var(${cvar})"></i></div><b>${v}/${max}</b></div>`;
+  const row = (n, cvar, v, max, lab) => `<div class="sk"><span>${n}</span><div class="tr"><i style="width:${Math.round(Math.min(1, v/max)*100)}%;--c:var(${cvar})"></i></div><b>${lab}</b></div>`;
   const recs = SPEAK.filter(s => P.rec[s.k] > 0);
   app.innerHTML = `<main class="wrap fade">
    <div class="res-hd"><div class="mute small">${esc(P.name)} · ${esc(P.d)}</div><div class="badge b${r.lv}">${r.lv}</div><h1 style="margin:0">${LVN[r.lv]}阶段</h1>
    <p style="margin-top:8px">${LVD[r.lv]}</p></div>
    <div class="card">
-    ${sk('📦 术语','--c-term',r.term,24)}
-    ${sk('👂 辨音','--c-ear',r.ear,8)}
-    ${sk('📞 听力','--c-call',r.call+r.clip,9)}
-    ${sk('💬 应对','--c-react',r.react,8)}
+    ${row('📦 术语','--c-term',r.term.lv,3,'第 '+r.term.lv+' 级')}
+    ${row('👂 辨音','--c-ear',r.ear,8,r.ear+'/8')}
+    ${row('🎧 听力','--c-call',r.lis.lv,3,'闯过 '+r.lis.reach+' 关')}
+    ${row('💬 应对','--c-react',r.react.lv,3,'第 '+r.react.lv+' 级')}
    </div>
-   ${r.focus.length ? `<div class="card"><b>🎯 第一节课先练这些</b><ul class="weak">${r.focus.map(w=>`<li>${w[0]} <b>${w[1]}</b>　<span class="mute small">${esc(w[2])}</span></li>`).join('')}</ul></div>` : `<div class="card"><b>🎯 基本没有失分 👏</b><p class="mute small" style="margin-top:4px">第一节课直接上难一点的对话，重点打磨口音。</p></div>`}
+   ${r.focus.length ? `<div class="card"><b>🎯 第一节课先练这些</b><ul class="weak">${r.focus.map(w=>`<li>${w[0]} <b>${w[1]}</b>　<span class="mute small">${esc(w[2])}</span></li>`).join('')}</ul></div>` : `<div class="card"><b>🎯 全部到了最高级 👏</b><p class="mute small" style="margin-top:4px">第一节课直接上难一点的对话，重点打磨口音。</p></div>`}
    <div class="card"><b>📮 第 1 步：把结果发给老师</b><p class="mute small" style="margin-top:4px">点按钮复制，到微信粘贴发给 Thompson。</p>
     <button class="big" id="cp" style="background:var(--ok)">复制结果</button>
     <details style="margin-top:10px"><summary class="mute small" style="cursor:pointer">复制不了？点这里长按文字</summary><div class="code" style="white-space:pre-wrap">${esc(reportText())}</div></details></div>
