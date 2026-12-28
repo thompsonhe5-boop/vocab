@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1014">
+<title>约课后台</title>
+<style>
+:root{--bg:#0e1014;--card:#171a21;--card2:#1d212b;--ink:#f2f4f8;--mute:#8b93a5;--line:#252a35;--acc:#7aa2ff;--ok:#34d399;--okbg:rgba(52,211,153,.14);--warn:#fbbf24;--bad:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea,select{font:inherit;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:0}
+textarea{width:100%;min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:22px 0 6px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+.tzl{font-size:13px;color:var(--mute)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+.tab{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:650;white-space:nowrap}
+.tab.on{background:var(--acc);color:#0e1014;border-color:var(--acc)}
+.tab b{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:12px}
+h2{font-size:17px;margin:22px 0 6px}
+.sub{font-size:13px;color:var(--mute);margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px}
+.day{font-size:13px;color:var(--mute);font-weight:700;margin:18px 0 2px}
+.bk{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bk .t{font-weight:700;font-variant-numeric:tabular-nums;width:120px}
+.bk .t small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.bk .n{flex:1;min-width:120px}
+.bk .n b{font-size:16px}
+.bk .n small{display:block;color:var(--mute);font-size:13px}
+.st{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mute);margin-left:6px}
+.st.done{background:var(--okbg);color:var(--ok)}.st.noshow{color:var(--bad)}.st.cancelled{text-decoration:line-through}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sm{font-size:13px;font-weight:650;padding:6px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.sm.pri{background:var(--acc);color:#0e1014;border-color:var(--acc)}
+.sm.red{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end}
+.grid label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.post .q{white-space:pre-wrap;font-size:15px}
+.post .meta{font-size:12px;color:var(--mute);margin:4px 0 8px}
+.post.new{border-color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.chk input{width:16px;height:16px;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mute);font-size:12px;font-weight:600}
+td input{width:80px}
+.link{font-size:12px;color:var(--acc);word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f2f4f8;color:#0e1014;padding:10px 16px;border-radius:99px;font-weight:650;z-index:30;max-width:90vw}
+.toast.bad{background:var(--bad)}
+.center{text-align:center;color:var(--mute);padding:70px 0}
+.hide{display:none!important}
+.wk{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;margin-top:6px}
+.wk input{width:100%}
+.empty{color:var(--mute);font-size:14px;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center">加载中…</div></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+/* 老师后台：book/admin.html#k=<老师密钥>（打开一次后这台设备会记住） */
+var esc = BK.esc, KEY = '', D = null, TAB = 'sched';
+(function () {
+  var m = /[#&]k=([^&]+)/.exec(location.hash);
+  try { if (m) localStorage.setItem('book1admin', decodeURIComponent(m[1])); KEY = localStorage.getItem('book1admin') || ''; } catch (e) { KEY = m ? decodeURIComponent(m[1]) : ''; }
+  if (m && history.replaceState) history.replaceState(null, '', location.pathname);
+})();
+var $app = document.getElementById('app');
+var WDN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function toast(t, bad) { var el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = t; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3000); }
+function api(fn, a) { a = a || {}; a.p_key = KEY; return BK.call(fn, a); }
+function act(fn, a, msg) { return api(fn, a).then(function () { if (msg) toast(msg); return load(); }, function (e) { toast(e.message, true); }); }
+
+function load() {
+  if (!KEY) { $app.innerHTML = '<div class="center">请用带老师密钥的后台链接打开。</div>'; return Promise.resolve(); }
+  return api('ad_get').then(function (d) { D = d; render(); }, function (e) {
+    $app.innerHTML = '<div class="center">' + esc(e.message) + '<br><br><button class="sm" onclick="load()">再试一次</button></div>';
+  });
+}
+var TZ = function () { return (D.settings.tz || 'America/New_York'); };
+function both(t) { return BK.full(t) + '<small>' + (BK.tzName() === '美东时间' ? '' : '美东 ' + BK.md(t, TZ()) + ' ' + BK.hm(t, TZ())) + '</small>'; }
+
+function render() {
+  var y = window.scrollY;
+  var newPosts = D.posts.filter(function (p) { return !p.seen; }).length;
+  var h = '<div class="hd"><div><h1>约课后台</h1><div class="tzl">时间按这台设备的时区显示（' + esc(BK.tzName()) + '），排课规则按 ' + esc(TZ()) + '</div></div><button class="sm" onclick="load()">刷新</button></div>';
+  h += '<div class="tabs">' + [['sched', '📅 课表'], ['posts', '💬 留言' + (newPosts ? '<b>' + newPosts + '</b>' : '')], ['stu', '👥 学生'], ['time', '⏰ 时间设置']].map(function (t) {
+    return '<button class="tab' + (TAB === t[0] ? ' on' : '') + '" onclick="TAB=\'' + t[0] + '\';render()">' + t[1] + '</button>';
+  }).join('') + '</div>';
+  h += { sched: sched, posts: posts, stu: stu, time: time }[TAB]();
+  $app.innerHTML = h; window.scrollTo(0, y);
+}
+
+/* ---------- 课表 ---------- */
+function sched() {
+  var now = Date.now(), h = '';
+  var up = D.bookings.filter(function (b) { return b.status === 'booked' && new Date(b.start_at).getTime() + b.dur_min * 6e4 > now; });
+  var past = D.bookings.filter(function (b) { return new Date(b.start_at) <= now && b.status !== 'cancelled'; }).reverse();
+  var cancelled = D.bookings.filter(function (b) { return b.status === 'cancelled' && new Date(b.start_at) > now; });
+  h += '<h2>接下来的课（' + up.length + '）</h2>';
+  if (!up.length) h += '<div class="empty">暂时没有人约课</div>';
+  var last = '';
+  up.forEach(function (b) {
+    var k = BK.dayKey(b.start_at);
+    if (k !== last) { h += '<div class="day">' + BK.md(b.start_at) + ' ' + BK.wd(b.start_at) + '</div>'; last = k; }
+    h += bkCard(b, true);
+  });
+  h += '<h2>老师代约</h2><div class="card"><div class="grid">' +
+    '<label>学生<select id="nb_s">' + D.students.filter(function (s) { return s.active; }).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label>' +
+    '<label>开始时间（' + esc(BK.tzName()) + '）<input type="datetime-local" id="nb_t" step="900"></label>' +
+    '<label>时长（分钟，空 = 默认）<input type="number" id="nb_d" min="15" step="15" placeholder="60"></label>' +
+    '<button class="sm pri" onclick="newBook()" style="padding:10px">约上</button></div>' +
+    '<p class="sub" style="margin-top:8px">老师代约不受 24 小时和可约时间限制，只检查撞课。</p></div>';
+  if (cancelled.length) {
+    h += '<h2>已取消（还没到时间）</h2>' + cancelled.map(function (b) { return bkCard(b, false); }).join('');
+  }
+  h += '<h2>最近上过的（45 天内）</h2><p class="sub">上完记一下：已上 / 缺课（照扣）/ 请假（不扣）</p>';
+  h += past.length ? past.slice(0, 30).map(function (b) { return bkCard(b, false, true); }).join('') : '<div class="empty">还没有</div>';
+  return h;
+}
+function bkCard(b, upcoming, isPast) {
+  var stl = { booked: isPast ? '待确认' : '', done: '已上', noshow: '缺课', leave: '请假', cancelled: '已取消' }[b.status];
+  var a = '';
+  if (upcoming) a = '<button class="sm" onclick="moveBook(\'' + b.id + '\',\'' + esc(b.student_id) + '\',' + b.dur_min + ')">改时间</button><button class="sm red" onclick="if(confirm(\'取消这节课？\'))act(\'ad_status\',{p_id:\'' + b.id + '\',p_status:\'cancelled\'},\'已取消\')">取消</button>';
+  else if (isPast) a = ['done', 'noshow', 'leave'].map(function (s) {
+    return '<button class="sm' + (b.status === s ? ' pri' : '') + '" onclick="act(\'ad_status\',{p_id:\'' + b.id + '\',p_status:\'' + s + '\'})">' + { done: '已上', noshow: '缺课', leave: '请假' }[s] + '</button>';
+  }).join('');
+  else a = '<button class="sm" onclick="act(\'ad_book\',{p_student:\'' + esc(b.student_id) + '\',p_start:\'' + b.start_at + '\',p_dur:' + b.dur_min + ',p_id:\'' + b.id + '\'},\'已恢复\')">恢复</button>';
+  return '<div class="card bk"><div class="t">' + BK.hm(b.start_at) + '–' + BK.hm(new Date(new Date(b.start_at).getTime() + b.dur_min * 6e4)) +
+    '<small>' + (isPast || !upcoming ? BK.md(b.start_at) + ' ' : '') + (BK.tzName() === '美东时间' ? '' : '美东 ' + BK.hm(b.start_at, TZ())) + '</small></div>' +
+    '<div class="n"><b>' + esc(b.name) + '</b>' + (stl ? '<span class="st ' + b.status + '">' + stl + '</span>' : '') +
+    '<small>' + (b.dur_min / 60) + 'h' + (b.by_teacher ? ' · 老师代约' : '') + (b.note ? ' · 想练：' + esc(b.note) : '') + '</small></div>' +
+    '<div class="acts">' + a + '</div></div>';
+}
+function localToISO(v) { return v ? new Date(v).toISOString() : null; }
+function newBook() {
+  var t = localToISO(document.getElementById('nb_t').value), d = +document.getElementById('nb_d').value || null;
+  if (!t) return toast('先选开始时间', true);
+  act('ad_book', { p_student: document.getElementById('nb_s').value, p_start: t, p_dur: d }, '约好了');
+}
+function moveBook(id, sid, dur) {
+  var v = prompt('换到什么时间？（' + BK.tzName() + '，格式 2027-01-05 20:00）');
+  if (!v) return;
+  var t = new Date(v.trim().replace(' ', 'T'));
+  if (isNaN(t)) return toast('时间格式不对', true);
+  act('ad_book', { p_student: sid, p_start: t.toISOString(), p_dur: dur, p_id: id }, '已改时间');
+}
+
+/* ---------- 留言 ---------- */
+function posts() {
+  var h = '<p class="sub" style="margin-top:12px">提问回复后学生在自己页面能看到；勾「放进常见问题」后所有学生都能看到（不显示名字）。意见只有你能看到。</p>';
+  ['q', 'fb'].forEach(function (k) {
+    var list = D.posts.filter(function (p) { return p.kind === k; });
+    h += '<h2>' + (k === 'q' ? '提问' : '课程意见') + '（' + list.length + '）</h2>';
+    if (!list.length) h += '<div class="empty">还没有</div>';
+    list.forEach(function (p) {
+      h += '<div class="card post' + (p.seen ? '' : ' new') + '"><div class="q">' + esc(p.body) + '</div>' +
+        '<div class="meta">' + (p.name ? esc(p.name) : '匿名') + ' · ' + BK.full(p.created_at) + (p.seen ? '' : ' · <b style="color:var(--warn)">新</b>') + '</div>' +
+        '<textarea id="r_' + p.id + '" placeholder="' + (k === 'q' ? '回复…' : '回复（选填，学生能看到；匿名的看不到）') + '">' + esc(p.reply || '') + '</textarea>' +
+        '<div class="row">' + (k === 'q' ? '<label class="chk"><input type="checkbox" id="p_' + p.id + '"' + (p.public ? ' checked' : '') + '> 放进常见问题</label>' : '') +
+        '<button class="sm pri" onclick="reply(\'' + p.id + '\')">保存回复</button>' +
+        (p.seen ? '' : '<button class="sm" onclick="act(\'ad_seen\',{p_id:\'' + p.id + '\'})">标为已读</button>') + '</div></div>';
+    });
+  });
+  return h;
+}
+function reply(id) {
+  var pub = document.getElementById('p_' + id);
+  act('ad_reply', { p_id: id, p_reply: document.getElementById('r_' + id).value, p_public: !!(pub && pub.checked) }, '已保存');
+}
+
+/* ---------- 学生 ---------- */
+function linkOf(s) { return location.origin + location.pathname.replace(/admin\.html$/, '') + '#' + s.token; }
+function stu() {
+  var h = '<p class="sub" style="margin-top:12px">每个学生一个专属链接，发给他们一次就行（打开后手机会记住）。剩余课时留空 = 学生页不显示。</p>';
+  h += '<table><tr><th>学生</th><th>每节(分钟)</th><th>剩余课时</th><th>在读</th><th></th></tr>';
+  D.students.forEach(function (s) {
+    h += '<tr><td><b>' + esc(s.name) + '</b><div class="link">' + esc(linkOf(s)) + '</div></td>' +
+      '<td><input type="number" id="d_' + s.id + '" value="' + s.dur_min + '" step="15"></td>' +
+      '<td><input type="number" id="h_' + s.id + '" value="' + (s.hours_left == null ? '' : s.hours_left) + '" step="0.25"></td>' +
+      '<td><input type="checkbox" id="a_' + s.id + '"' + (s.active ? ' checked' : '') + ' style="width:auto"></td>' +
+      '<td class="acts"><button class="sm pri" onclick="saveStu(\'' + s.id + '\',\'' + esc(s.name).replace(/'/g, '') + '\')">保存</button><button class="sm" onclick="copy(\'' + esc(linkOf(s)) + '\')">复制链接</button></td></tr>';
+  });
+  h += '</table><h2>加新学生</h2><div class="card"><div class="grid">' +
+    '<label>id（小写字母，如 haiyang）<input id="ns_id"></label><label>名字<input id="ns_n"></label>' +
+    '<label>每节分钟<input type="number" id="ns_d" value="60" step="15"></label><label>剩余课时<input type="number" id="ns_h" step="0.25"></label>' +
+    '<button class="sm pri" onclick="addStu()" style="padding:10px">添加</button></div></div>';
+  return h;
+}
+function saveStu(id, name) {
+  var hv = document.getElementById('h_' + id).value;
+  act('ad_student', { p_id: id, p_name: name, p_dur: +document.getElementById('d_' + id).value, p_hours: hv === '' ? null : +hv, p_active: document.getElementById('a_' + id).checked }, '已保存');
+}
+function addStu() {
+  var hv = document.getElementById('ns_h').value;
+  act('ad_student', { p_id: document.getElementById('ns_id').value.trim().toLowerCase(), p_name: document.getElementById('ns_n').value.trim(), p_dur: +document.getElementById('ns_d').value || 60, p_hours: hv === '' ? null : +hv, p_active: true }, '已添加，去复制他的链接');
+}
+function copy(t) {
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('已复制'); }, function () { prompt('复制这个链接：', t); });
+}
+
+/* ---------- 时间设置 ---------- */
+function mm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function time() {
+  var s = D.settings, h = '<h2>每周可约时间（' + esc(TZ()) + '）</h2><p class="sub">一天可以写几段，用逗号隔开，例如 09:00-12:00, 19:00-23:00；空着 = 那天不开放。</p><div class="card">';
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
+    var v = D.avail.filter(function (a) { return a.wd === w; }).map(function (a) { return mm(a.start_m) + '-' + mm(a.end_m); }).join(', ');
+    h += '<div class="wk"><b>' + WDN[w] + '</b><input id="w_' + w + '" value="' + v + '"></div>';
+  });
+  h += '<div class="row"><button class="sm pri" onclick="saveAvail()">保存每周时间</button></div></div>';
+  h += '<h2>不开放的日子</h2><p class="sub">出差、放假、考试周等（按 ' + esc(TZ()) + ' 的日期）。已经约好的课不会自动取消。</p><div class="card">';
+  h += D.blocks.length ? D.blocks.map(function (b) {
+    return '<div class="row"><b>' + b.day_from + (b.day_to !== b.day_from ? ' → ' + b.day_to : '') + '</b><span class="tzl">' + esc(b.reason || '') + '</span><button class="sm red" onclick="act(\'ad_unblock\',{p_id:' + b.id + '},\'已删除\')">删除</button></div>';
+  }).join('') : '<div class="empty">没有</div>';
+  h += '<div class="grid" style="margin-top:10px"><label>从<input type="date" id="bl_f"></label><label>到<input type="date" id="bl_t"></label><label>原因（选填）<input id="bl_r"></label><button class="sm pri" onclick="addBlock()" style="padding:10px">添加</button></div></div>';
+  h += '<h2>学生页公告</h2><div class="card"><textarea id="notice" placeholder="例如：1 月 17 日前老师在北京，晚上的课是北京时间上午">' + esc(s.notice || '') + '</textarea><div class="row"><button class="sm pri" onclick="act(\'ad_setting\',{p_k:\'notice\',p_v:document.getElementById(\'notice\').value},\'已更新\')">保存公告</button></div></div>';
+  h += '<h2>规则</h2><div class="card"><div class="grid">' +
+    '<label>至少提前几小时<input type="number" id="s_nh" value="' + s.notice_h + '"></label>' +
+    '<label>学生能看到未来几天<input type="number" id="s_hd" value="' + s.horizon_d + '"></label>' +
+    '<label>时间格间隔（分钟）<input type="number" id="s_st" value="' + s.step_min + '" step="15"></label>' +
+    '<label>每人最多同时约几节<input type="number" id="s_mo" value="' + s.max_open + '"></label>' +
+    '<label>排课时区<input id="s_tz" value="' + esc(s.tz) + '"></label>' +
+    '<button class="sm pri" onclick="saveRules()" style="padding:10px">保存规则</button></div></div>';
+  return h;
+}
+function parseHM(x) { var m = /^(\d{1,2}):?(\d{2})$/.exec(x.trim()); if (!m) return null; return +m[1] * 60 + +m[2]; }
+function saveAvail() {
+  var rows = [], bad = false;
+  [0, 1, 2, 3, 4, 5, 6].forEach(function (w) {
+    document.getElementById('w_' + w).value.split(/[,，]/).forEach(function (seg) {
+      seg = seg.trim(); if (!seg) return;
+      var p = seg.split(/[-–~]/), a = parseHM(p[0] || ''), b = parseHM(p[1] || '');
+      if (a == null || b == null || b <= a || b > 1440) { bad = true; return; }
+      rows.push({ wd: w, start_m: a, end_m: b });
+    });
+  });
+  if (bad) return toast('有一段时间格式不对，例如 19:00-23:00', true);
+  act('ad_set_avail', { p_rows: rows }, '已保存');
+}
+function addBlock() {
+  var f = document.getElementById('bl_f').value, t = document.getElementById('bl_t').value || f;
+  if (!f) return toast('先选日期', true);
+  act('ad_block', { p_from: f, p_to: t, p_reason: document.getElementById('bl_r').value }, '已添加');
+}
+function saveRules() {
+  var s = [['notice_h', +document.getElementById('s_nh').value], ['horizon_d', +document.getElementById('s_hd').value], ['step_min', +document.getElementById('s_st').value], ['max_open', +document.getElementById('s_mo').value], ['tz', document.getElementById('s_tz').value.trim()]];
+  s.reduce(function (p, kv) { return p.then(function () { return api('ad_setting', { p_k: kv[0], p_v: kv[1] }); }); }, Promise.resolve())
+    .then(function () { toast('已保存'); load(); }, function (e) { toast(e.message, true); });
+}
+load();
+</script>
+</body>
+</html>
