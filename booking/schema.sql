@@ -146,6 +146,7 @@ begin
     'slots', coalesce((select jsonb_agg(t) from _slots(s.dur_min, now(), now() + make_interval(days => (_set('horizon_d'))::text::int)) t), '[]'),
     'upcoming', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'start', start_at, 'dur', dur_min, 'note', note) order by start_at)
                           from bookings where student_id = s.id and status = 'booked' and start_at + make_interval(mins => dur_min) > now()), '[]'),
+    'done', (select count(*) from bookings where student_id = s.id and status = 'done'),
     'past', coalesce((select jsonb_agg(x order by x->>'start' desc) from (
                         select jsonb_build_object('start', start_at, 'dur', dur_min, 'status', status) x
                         from bookings where student_id = s.id and start_at < now() and status <> 'cancelled'

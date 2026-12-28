@@ -3,102 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1014">
+<meta name="theme-color" content="#0c0e16">
 <title>约课 · 提问 · 意见</title>
 <style>
-:root{--bg:#0e1014;--card:#171a21;--card2:#1d212b;--ink:#f2f4f8;--mute:#8b93a5;--line:#252a35;--acc:#7aa2ff;--acc2:#5b7cff;--ok:#34d399;--okbg:rgba(52,211,153,.14);--warn:#fbbf24;--bad:#ff7a7a}
+:root{--bg:#0c0e16;--card:#161925;--card2:#1e2232;--ink:#f4f6fb;--mute:#8d95aa;--line:#262b3c;--acc:#8ab0ff;--vio:#a78bfa;--pink:#f472b6;--teal:#2dd4bf;--ok:#34d399;--okbg:rgba(52,211,153,.14);--warn:#fbbf24;--bad:#ff7a7a;
+--grad:linear-gradient(135deg,#6d7cff 0%,#a06bff 52%,#ff7ab6 100%)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:-20% -30% auto;height:520px;background:radial-gradient(closest-side,rgba(129,110,255,.28),transparent 70%),radial-gradient(closest-side at 80% 30%,rgba(255,122,182,.16),transparent 70%);pointer-events:none;z-index:-1}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 textarea,input{font:inherit;color:inherit}
-.wrap{max-width:600px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 60px}
-.hd{padding:26px 0 6px}
-.hi{font-size:14px;color:var(--mute);font-weight:600}
-h1{font-size:28px;line-height:1.15;margin:6px 0 2px;letter-spacing:-.01em}
-.tzl{font-size:13px;color:var(--mute)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 0 10px;margin-top:8px}
-.tab{padding:10px 0;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:650;font-size:15px;position:relative}
-.tab.on{background:var(--acc);color:#0e1014;border-color:var(--acc)}
-.tab i{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.notice{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);font-size:14px;white-space:pre-wrap}
-.hours{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(140deg,#1a2040,#121520);border:1px solid #252a3d}
-.hours span{color:var(--mute);font-size:14px}.hours b{font-size:24px;font-variant-numeric:tabular-nums}
-.hours b small{font-size:13px;color:var(--mute);margin-left:3px}
-h2{font-size:18px;margin:26px 0 4px}
+.wrap{max-width:600px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 70px}
+/* hero */
+.hero{margin-top:18px;border-radius:28px;padding:22px 20px 18px;background:var(--grad);color:#fff;position:relative;overflow:hidden;box-shadow:0 18px 50px -18px rgba(140,100,255,.6)}
+.hero:after{content:'';position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:'';position:absolute;right:40px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hello{font-size:15px;font-weight:600;opacity:.92;position:relative;z-index:1}
+.hero h1{font-size:27px;line-height:1.2;margin:6px 0 14px;position:relative;z-index:1;letter-spacing:-.01em}
+.next{position:relative;z-index:1;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.next .em{font-size:30px;line-height:1}
+.next b{display:block;font-size:17px}
+.next small{display:block;font-size:13px;opacity:.88}
+.next .go{margin-left:auto;flex:none;background:#fff;color:#5b4bdb;font-weight:800;font-size:14px;padding:9px 14px;border-radius:99px}
+.cd{display:flex;gap:6px;margin-top:6px}
+.cd span{background:rgba(0,0,0,.18);border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;position:relative;z-index:1}
+.stat{background:rgba(0,0,0,.16);border-radius:16px;padding:9px 10px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat small{font-size:11px;opacity:.85}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;padding:12px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px}
+.seg i.ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:14px;background:var(--grad);transition:transform .35s cubic-bezier(.3,1.4,.5,1);box-shadow:0 6px 18px -6px rgba(160,107,255,.7)}
+.tab{position:relative;z-index:1;padding:10px 0;font-weight:700;font-size:15px;color:var(--mute);transition:color .2s}
+.tab.on{color:#fff}
+.tab em{position:absolute;top:7px;right:16%;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px var(--card);font-style:normal}
+.view{animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.notice{margin-top:6px;padding:12px 14px;border-radius:16px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.28);font-size:14px;white-space:pre-wrap}
+h2{font-size:19px;margin:24px 0 4px;display:flex;align-items:center;gap:8px}
+h2 .n{font-size:12px;font-weight:700;color:var(--vio);background:rgba(167,139,250,.14);padding:2px 9px;border-radius:99px}
 .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
-.cls{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:10px}
-.cal1{width:52px;flex:none;text-align:center;border-radius:14px;background:var(--card2);padding:6px 0}
-.cal1 small{display:block;font-size:11px;color:var(--mute);font-weight:600}
-.cal1 b{display:block;font-size:20px;line-height:1.2}
+/* my classes */
+.cls{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-top:10px}
+.cal1{width:54px;flex:none;text-align:center;border-radius:16px;overflow:hidden;background:var(--card2)}
+.cal1 small{display:block;font-size:11px;font-weight:800;color:#fff;background:var(--grad);padding:2px 0}
+.cal1 b{display:block;font-size:22px;line-height:1.35}
+.cal1 i{display:block;font-style:normal;font-size:11px;color:var(--mute);padding-bottom:3px}
 .cls .tx{flex:1}
-.cls .tx b{display:block;font-size:17px}
-.cls .tx small{display:block;font-size:13px;color:var(--mute)}
+.cls .tx b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.cls .tx small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
 .acts{display:flex;flex-direction:column;gap:6px;flex:none}
-.sm{font-size:13px;font-weight:650;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.sm{font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
 .sm.red{color:var(--bad)}
-.lock{font-size:12px;color:var(--mute);max-width:110px;text-align:right}
-.empty{padding:16px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:14px;text-align:center;margin-top:10px}
-.moving{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(122,162,255,.14);border:1px solid rgba(122,162,255,.35);font-size:14px;margin-top:10px}
-.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lock{font-size:12px;color:var(--mute);max-width:104px;text-align:right;line-height:1.35}
+.empty{padding:18px;border-radius:20px;border:1.5px dashed var(--line);color:var(--mute);font-size:14px;text-align:center;margin-top:10px}
+.empty b{display:block;font-size:26px;margin-bottom:2px}
+.moving{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(138,176,255,.12);border:1px solid rgba(138,176,255,.35);font-size:14px;margin:6px 0 4px}
+.past{font-size:13px;color:var(--mute);margin-top:10px}
+/* day picker */
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
-.d{flex:none;width:58px;padding:8px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;scroll-snap-align:start}
-.d small{display:block;font-size:11px;color:var(--mute);font-weight:600}
-.d b{display:block;font-size:19px;line-height:1.25}
-.d em{display:block;font-style:normal;font-size:11px;color:var(--ok);height:14px}
-.d.no{opacity:.35}
-.d.on{background:var(--acc);border-color:var(--acc);color:#0e1014}
-.d.on small,.d.on em{color:#0e1014}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:4px}
-.sl{padding:12px 0;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.d{flex:none;width:60px;padding:9px 0 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center;scroll-snap-align:start;transition:transform .15s}
+.d:active{transform:scale(.94)}
+.d small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.d b{display:block;font-size:20px;line-height:1.25}
+.d .bar{display:flex;justify-content:center;gap:3px;height:6px;margin-top:4px}
+.d .bar i{width:5px;height:5px;border-radius:50%;background:var(--teal)}
+.d.no{opacity:.32}
+.d.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 20px -8px rgba(160,107,255,.8)}
+.d.on small{color:rgba(255,255,255,.9)}.d.on .bar i{background:#fff}
+.hint{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--warn);background:rgba(251,191,36,.1);padding:4px 10px;border-radius:99px;margin-bottom:8px}
+.part{font-size:13px;color:var(--mute);font-weight:700;margin:12px 0 8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.sl{padding:12px 0 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;transition:transform .12s,border-color .2s}
 .sl small{display:block;font-size:11px;color:var(--mute);font-weight:600}
-.sl:active{background:var(--card2)}
-.rules{margin-top:26px;padding:14px 16px;border-radius:16px;background:var(--card);font-size:13px;color:var(--mute);line-height:1.7}
+.sl:hover{border-color:var(--vio)}
+.sl:active{transform:scale(.95);background:var(--card2)}
+.rules{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--card);font-size:13px;color:var(--mute);line-height:1.8;border:1px solid var(--line)}
 .rules b{color:var(--ink)}
-textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);outline:0;line-height:1.5}
-textarea:focus{border-color:var(--acc)}
+/* forms */
+textarea{width:100%;min-height:110px;resize:vertical;padding:13px 15px;border-radius:18px;background:var(--card);border:1px solid var(--line);outline:0;line-height:1.5;transition:border-color .2s}
+textarea:focus{border-color:var(--vio)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.chk input{width:18px;height:18px;accent-color:var(--acc)}
-.btn{padding:12px 22px;border-radius:14px;background:var(--acc);color:#0e1014;font-weight:700}
+.chk input{width:18px;height:18px;accent-color:var(--vio)}
+.btn{padding:12px 24px;border-radius:16px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 8px 20px -8px rgba(160,107,255,.8)}
 .btn:disabled{opacity:.5}
-.btn.wide{display:block;width:100%;margin-top:14px;padding:15px}
-.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.msg{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:10px}
-.msg .q{white-space:pre-wrap;font-size:15px}
-.msg .meta{font-size:12px;color:var(--mute);margin-top:6px}
-.msg .a{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--okbg);white-space:pre-wrap;font-size:15px}
-.msg .a b{display:block;font-size:12px;color:var(--ok);margin-bottom:2px}
-.msg .wait{margin-top:8px;font-size:12px;color:var(--warn)}
-details.faq{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:8px}
-details.faq summary{font-weight:650;cursor:pointer;list-style:none}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.chip.on{border-color:var(--vio);background:rgba(167,139,250,.16);color:#fff}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.mood{padding:10px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center;font-size:12px;color:var(--mute);font-weight:700;transition:transform .15s}
+.mood span{display:block;font-size:28px;line-height:1.2;filter:grayscale(.6);transition:filter .2s}
+.mood.on{border-color:var(--vio);background:rgba(167,139,250,.14);color:#fff;transform:translateY(-2px)}
+.mood.on span{filter:none}
+/* chat */
+.thread{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:86%;padding:10px 14px;border-radius:20px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.th{align-self:flex-start;display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.th .av{width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(135deg,#2dd4bf,#6d7cff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.th .bub{max-width:none;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.meta{font-size:11px;color:var(--mute);align-self:flex-end;margin:-2px 4px 6px}
+.wait{align-self:flex-start;font-size:12px;color:var(--warn);margin:0 0 8px 38px}
+details.faq{padding:13px 15px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+details.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;gap:8px}
 details.faq summary::-webkit-details-marker{display:none}
-details.faq summary:before{content:'Q ';color:var(--acc)}
-details.faq p{margin:8px 0 0;white-space:pre-wrap;color:#d7dbe4;font-size:15px}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:600px;background:#141720;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+details.faq summary:before{content:'Q';flex:none;width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+details.faq p{margin:10px 0 0 30px;white-space:pre-wrap;color:#d7dbe6;font-size:15px}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(4,5,10,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:600px;background:#141724;border-radius:28px 28px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);animation:rise .32s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{from{transform:translateY(60%)}}
 .sheet h3{margin:0 0 4px;font-size:20px}
-.sheet .big{font-size:26px;font-weight:700;margin:6px 0 2px}
+.sheet .big{font-size:28px;font-weight:800;margin:6px 0 2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sheet .note{font-size:13px;color:var(--mute)}
 .sheet textarea{min-height:70px;margin-top:12px}
 .sheet .two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f2f4f8;color:#0e1014;padding:11px 18px;border-radius:99px;font-weight:650;font-size:14px;z-index:30;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.sheet .center{padding:6px 0 0;text-align:center}
+.sheet .ok-em{font-size:56px;line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.3)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f4f6fb;color:#0c0e16;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:30;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4);animation:up .25s both}
 .toast.bad{background:var(--bad)}
-.center{text-align:center;color:var(--mute);padding:80px 0}
-.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:0 auto 12px}
+.loading{text-align:center;color:var(--mute);padding:90px 0}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--vio);animation:sp 1s linear infinite;margin:0 auto 12px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.hide{display:none!important}
-.past{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.9}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(640deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><div class="center"><div class="spin"></div>加载中…</div></div>
+<div class="wrap" id="app"><div class="loading"><div class="spin"></div>加载中…</div></div>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script>
 /* 学生约课页：book/#<专属密钥>（第一次打开后会记住，以后打开 book/ 就行） */
 var K = 'book1';
-var S = { tab: 'book', day: null, moving: null, data: null };
+var S = { tab: 'book', day: null, moving: null, data: null, mood: null, tags: [] };
 var $app = document.getElementById('app');
 var esc = BK.esc;
 
@@ -120,107 +167,175 @@ function toast(t, bad) {
   var el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = t;
   document.body.appendChild(el); setTimeout(function () { el.remove(); }, bad ? 4200 : 2600);
 }
+function confetti() {
+  var box = document.createElement('div'); box.className = 'confetti';
+  var C = ['#6d7cff', '#a06bff', '#ff7ab6', '#2dd4bf', '#fbbf24', '#ffffff'];
+  for (var i = 0; i < 70; i++) {
+    var p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%'; p.style.background = C[i % C.length];
+    p.style.animationDelay = Math.random() * .6 + 's'; p.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(function () { box.remove(); }, 3600);
+}
 
 function load(keepScroll) {
-  if (!TOKEN) return noToken();
+  if (!TOKEN) return Promise.resolve(noToken());
   return BK.call('st_get', { p_token: TOKEN }).then(function (d) {
     S.data = d; render(keepScroll);
   }, function (e) {
-    $app.innerHTML = '<div class="center">' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">再试一次</button></div>';
+    $app.innerHTML = '<div class="loading">😵 ' + esc(e.message) + '<br><br><button class="btn ghost" onclick="load()">再试一次</button></div>';
   });
 }
-
 function noToken() {
-  $app.innerHTML = '<div class="center" style="padding-top:60px">请用老师发给你的<b style="color:var(--ink)">专属约课链接</b>打开这个页面。<br>打开一次以后，这台手机就会记住你。</div>';
+  $app.innerHTML = '<div class="loading" style="padding-top:70px"><div style="font-size:44px">🔑</div>请用老师发给你的<b style="color:var(--ink)">专属约课链接</b>打开这个页面。<br>打开一次以后，这台手机就会记住你。</div>';
+}
+
+function greet() {
+  var h = new Date().getHours();
+  return h < 5 ? ['夜深了', '🌌'] : h < 11 ? ['早上好', '☀️'] : h < 14 ? ['中午好', '🌤'] : h < 18 ? ['下午好', '☕️'] : ['晚上好', '🌙'];
+}
+function rel(t) {
+  var a = BK.dayKey(new Date()), b = BK.dayKey(t), d = Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  return d === 0 ? '今天' : d === 1 ? '明天' : d === 2 ? '后天' : '';
+}
+
+function hero() {
+  var d = S.data, me = d.me, g = greet(), nx = d.upcoming[0];
+  var h = '<div class="hero"><div class="hello">' + g[0] + '，' + esc(me.name) + ' ' + g[1] + '</div>';
+  if (nx) {
+    var r = rel(nx.start);
+    h += '<h1>下节课 ' + (r || BK.md(nx.start)) + ' ' + BK.hm(nx.start) + '</h1>' +
+      '<div class="next"><div class="em">⏳</div><div><small>离上课还有</small><div class="cd" id="cd"></div></div></div>';
+  } else {
+    h += '<h1>挑个时间，约下一节课吧</h1>' +
+      '<div class="next"><div class="em">📅</div><div><b>' + countSlots() + ' 个时间可以约</b><small>接下来 ' + days() + ' 天</small></div><button class="go" onclick="toPicker()">去约课</button></div>';
+  }
+  h += '<div class="stats"><div class="stat"><b>' + (d.done || 0) + '</b><small>已上节数</small></div>' +
+    '<div class="stat"><b>' + d.upcoming.length + '</b><small>已约待上</small></div>' +
+    '<div class="stat"><b>' + (me.hours_left != null ? fmtH(me.hours_left) : '—') + '</b><small>剩余课时</small></div></div></div>';
+  return h;
+}
+function countSlots() { return S.data.slots.length; }
+function days() { var o = {}; S.data.slots.forEach(function (t) { o[BK.dayKey(t)] = 1; }); return Math.max(Object.keys(o).length, 1) && 28; }
+var cdTimer = null;
+function tickCd() {
+  var el = document.getElementById('cd'), nx = S.data && S.data.upcoming[0];
+  if (!el || !nx) return;
+  var ms = new Date(nx.start) - Date.now();
+  if (ms <= 0) { el.innerHTML = '<span>上课啦 🎉</span>'; return; }
+  var dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+  el.innerHTML = (dd ? '<span>' + dd + ' 天</span>' : '') + '<span>' + hh + ' 小时</span><span>' + mm + ' 分</span>';
 }
 
 function render(keepScroll) {
-  var d = S.data, me = d.me, y = window.scrollY;
+  var d = S.data, y = window.scrollY, idx = { book: 0, q: 1, fb: 2 }[S.tab];
   var unread = d.mine.some(function (p) { return p.reply && !seenReply(p); });
-  var h = '<div class="hd"><div class="hi">Hi ' + esc(me.name) + ' 👋</div><h1>' +
-    { book: '约课', q: '有问题就问', fb: '课程意见' }[S.tab] + '</h1>' +
-    '<div class="tzl">所有时间都按你手机的时区显示（' + esc(BK.tzName()) + '）</div></div>';
-  h += '<div class="tabs">' + tabBtn('book', '📅 约课') + tabBtn('q', '💬 提问', unread) + tabBtn('fb', '💡 意见') + '</div>';
+  var h = hero();
+  h += '<div class="tabs"><div class="seg"><i class="ind" style="transform:translateX(' + idx * 100 + '%)"></i>' +
+    tabBtn('book', '📅 约课') + tabBtn('q', '💬 提问', unread) + tabBtn('fb', '💡 意见') + '</div></div>';
   if (d.notice) h += '<div class="notice">📣 ' + esc(d.notice) + '</div>';
-  h += S.tab === 'book' ? bookView() : S.tab === 'q' ? qView() : fbView();
+  h += '<div class="view">' + (S.tab === 'book' ? bookView() : S.tab === 'q' ? qView() : fbView()) + '</div>';
   $app.innerHTML = h;
+  tickCd(); clearInterval(cdTimer); cdTimer = setInterval(tickCd, 30000);
   if (keepScroll) window.scrollTo(0, y);
   if (S.tab === 'q') markReplies();
-  var on = document.querySelector('.d.on'); if (on && on.scrollIntoView && !keepScroll) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  var on = document.querySelector('.d.on'); if (on && on.parentNode) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - 80);
 }
-function tabBtn(k, t, dot) { return '<button class="tab' + (S.tab === k ? ' on' : '') + '" onclick="go(\'' + k + '\')">' + t + (dot ? '<i></i>' : '') + '</button>'; }
-function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+function tabBtn(k, t, dot) { return '<button class="tab' + (S.tab === k ? ' on' : '') + '" onclick="go(\'' + k + '\')">' + t + (dot ? '<em></em>' : '') + '</button>'; }
+function go(t) {
+  if (t === S.tab) return;
+  var ind = document.querySelector('.ind'); if (ind) ind.style.transform = 'translateX(' + { book: 0, q: 1, fb: 2 }[t] * 100 + '%)';
+  setTimeout(function () { S.tab = t; render(true); }, 160);
+}
+function toPicker() { var el = document.getElementById('picker'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
 /* ---------- 约课 ---------- */
 function bookView() {
   var d = S.data, me = d.me, nh = +d.notice_h || 24, h = '';
-  if (me.hours_left != null) h += '<div class="hours"><span>剩余课时</span><b>' + fmtH(me.hours_left) + '<small>小时</small></b></div>';
-  h += '<h2>我的课</h2>';
-  if (!d.upcoming.length) h += '<div class="empty">还没有约课，在下面选个时间吧</div>';
+  h += '<h2>我的课' + (d.upcoming.length ? '<span class="n">' + d.upcoming.length + ' 节</span>' : '') + '</h2>';
+  if (!d.upcoming.length) h += '<div class="empty"><b>🗓️</b>还没有约课，在下面挑个时间吧</div>';
   d.upcoming.forEach(function (b) {
-    var late = new Date(b.start) - Date.now() < nh * 3600e3;
-    h += '<div class="cls"><div class="cal1"><small>' + BK.wd(b.start) + '</small><b>' + (+BK.dayKey(b.start).slice(8)) + '</b><small>' + (+BK.dayKey(b.start).slice(5, 7)) + '月</small></div>' +
-      '<div class="tx"><b>' + BK.hm(b.start) + ' – ' + BK.hm(new Date(new Date(b.start).getTime() + b.dur * 6e4)) + '</b><small>' + (b.dur / 60) + ' 小时' + (b.note ? ' · ' + esc(b.note) : '') + '</small></div>' +
-      (late ? '<div class="lock">不到 ' + nh + ' 小时，要改请微信找老师</div>'
+    var late = new Date(b.start) - Date.now() < nh * 3600e3, k = BK.dayKey(b.start), r = rel(b.start);
+    h += '<div class="cls"><div class="cal1"><small>' + (r || BK.wd(b.start)) + '</small><b>' + (+k.slice(8)) + '</b><i>' + (+k.slice(5, 7)) + '月</i></div>' +
+      '<div class="tx"><b>' + BK.hm(b.start) + ' – ' + BK.hm(new Date(new Date(b.start).getTime() + b.dur * 6e4)) + '</b><small>' + BK.wd(b.start) + ' · ' + (b.dur / 60) + ' 小时' + (b.note ? '<br>🎯 ' + esc(b.note) : '') + '</small></div>' +
+      (late ? '<div class="lock">🔒 不到 ' + nh + ' 小时，要改请微信找老师</div>'
             : '<div class="acts"><button class="sm" onclick="startMove(\'' + b.id + '\')">改时间</button><button class="sm red" onclick="askCancel(\'' + b.id + '\')">取消</button></div>') +
       '</div>';
   });
   if (d.past.length) {
-    h += '<div class="past">最近上过：' + d.past.slice(0, 4).map(function (p) {
+    h += '<div class="past">✅ 最近上过：' + d.past.slice(0, 4).map(function (p) {
       return BK.md(p.start) + (p.status === 'noshow' ? '（缺课）' : p.status === 'leave' ? '（请假）' : '');
     }).join('、') + '</div>';
   }
 
-  // 可约时间按「我这边的日期」分组
   var by = {}, order = [];
   d.slots.forEach(function (t) { var k = BK.dayKey(t); if (!by[k]) { by[k] = []; order.push(k); } by[k].push(t); });
-  var days = [], start = new Date();
-  for (var i = 0; i < 29; i++) { var x = new Date(start.getTime() + i * 864e5); days.push({ k: BK.dayKey(x), t: x }); }
+  var list = [], start = new Date();
+  for (var i = 0; i < 29; i++) { var x = new Date(start.getTime() + i * 864e5); list.push({ k: BK.dayKey(x), t: x }); }
   if (!S.day || !by[S.day]) S.day = order[0] || null;
 
-  h += '<h2>' + (S.moving ? '换到哪个时间？' : '约一节新课') + '</h2>';
+  h += '<h2 id="picker">' + (S.moving ? '🔁 换到哪个时间？' : '✨ 约一节新课') + '</h2>';
   if (S.moving) {
     var mb = d.upcoming.filter(function (b) { return b.id === S.moving; })[0];
     if (mb) h += '<div class="moving"><span>正在给 <b>' + BK.full(mb.start) + '</b> 的课换时间</span><button class="sm" onclick="S.moving=null;render(true)">不换了</button></div>';
   }
-  h += '<p class="sub">' + (me.dur > 60 ? '每节 ' + me.dur / 60 + ' 小时 · ' : '') + '有绿点的日子可以约，至少提前 ' + nh + ' 小时</p>';
-  if (!order.length) return h + '<div class="empty">接下来几周老师都排满了 / 不在，有急事请微信联系</div>' + rules(nh);
-  h += '<div class="days">' + days.map(function (x) {
-    var n = (by[x.k] || []).length;
+  h += '<p class="sub">' + (me.dur > 60 ? '每节 ' + me.dur / 60 + ' 小时 · ' : '') + '时间按你手机的时区显示（' + esc(BK.tzName()) + '）</p>';
+  if (!order.length) return h + '<div class="empty"><b>🙈</b>接下来几周都约满了，有急事请微信联系老师</div>' + rules(nh);
+  var week = d.slots.filter(function (t) { return new Date(t) - Date.now() < 7 * 864e5; }).length;
+  if (week && week <= 8) h += '<div class="hint">🔥 这 7 天只剩 ' + week + ' 个时间</div>';
+  h += '<div class="days">' + list.map(function (x) {
+    var n = (by[x.k] || []).length, r = rel(x.t);
     return '<button class="d' + (n ? '' : ' no') + (x.k === S.day ? ' on' : '') + '"' + (n ? ' onclick="S.day=\'' + x.k + '\';render(true)"' : ' disabled') + '>' +
-      '<small>' + BK.wd(x.t) + '</small><b>' + (+x.k.slice(8)) + '</b><em>' + (n ? n + '个' : '') + '</em></button>';
+      '<small>' + (r || BK.wd(x.t)) + '</small><b>' + (+x.k.slice(8)) + '</b><div class="bar">' + new Array(Math.min(n, 4) + 1).join('<i></i>') + '</div></button>';
   }).join('') + '</div>';
   if (S.day) {
-    h += '<div class="sub" style="margin:4px 0 8px">' + BK.md(by[S.day][0]) + ' ' + BK.wd(by[S.day][0]) + '</div><div class="slots">' +
-      by[S.day].map(function (t) {
+    var groups = [['🌅 上午', 0, 12], ['☀️ 下午', 12, 18], ['🌙 晚上', 18, 24]];
+    groups.forEach(function (g) {
+      var ts = by[S.day].filter(function (t) { var hh = +BK.hm(t).slice(0, 2); return hh >= g[1] && hh < g[2]; });
+      if (!ts.length) return;
+      h += '<div class="part">' + g[0] + '</div><div class="slots">' + ts.map(function (t) {
         var end = new Date(new Date(t).getTime() + me.dur * 6e4);
         return '<button class="sl" onclick="pick(\'' + t + '\')">' + BK.hm(t) + '<small>到 ' + BK.hm(end) + '</small></button>';
       }).join('') + '</div>';
+    });
   }
   return h + rules(nh);
 }
 function rules(nh) {
-  return '<div class="rules"><b>约课规则</b><br>· 约课、改时间、取消都要提前 ' + nh + ' 小时以上<br>· 不到 ' + nh + ' 小时临时取消或没来上课，这节课照常扣<br>· 迟到 15 分钟以上按上过计<br>· 特殊情况直接微信找老师</div>';
+  return '<div class="rules"><b>📌 约课规则</b><br>· 约课、改时间、取消都要提前 ' + nh + ' 小时以上<br>· 不到 ' + nh + ' 小时临时取消或没来上课，这节课照常扣<br>· 迟到 15 分钟以上按上过计<br>· 特殊情况直接微信找老师</div>';
 }
 function fmtH(n) { n = +n; return (Math.round(n * 100) / 100).toString(); }
 
 function pick(t) {
-  var me = S.data.me, end = new Date(new Date(t).getTime() + me.dur * 6e4);
-  var moving = S.moving;
-  sheet('<h3>' + (moving ? '确认换到这个时间？' : '确认约这节课？') + '</h3>' +
-    '<div class="big">' + BK.md(t) + ' ' + BK.wd(t) + '</div><div class="note">' + BK.hm(t) + ' – ' + BK.hm(end) + '（' + esc(BK.tzName()) + '）</div>' +
-    (moving ? '' : '<textarea id="note" maxlength="300" placeholder="这节课想练什么、有什么想问的？（选填）"></textarea>') +
+  var me = S.data.me, end = new Date(new Date(t).getTime() + me.dur * 6e4), moving = S.moving;
+  sheet('<h3>' + (moving ? '换到这个时间？' : '约这节课？') + '</h3>' +
+    '<div class="big">' + (rel(t) ? rel(t) + ' · ' : '') + BK.md(t) + ' ' + BK.wd(t) + '</div><div class="note">' + BK.hm(t) + ' – ' + BK.hm(end) + '（' + esc(BK.tzName()) + '）</div>' +
+    (moving ? '' : '<textarea id="note" maxlength="300" placeholder="🎯 这节课想练什么、有什么想问的？（选填）"></textarea>') +
     '<div class="two"><button class="btn ghost" onclick="closeSheet()">再想想</button><button class="btn" id="ok">' + (moving ? '确认换时间' : '确认约课') + '</button></div>');
   document.getElementById('ok').onclick = function () {
     var btn = this; btn.disabled = true; btn.textContent = '提交中…';
     var p = moving ? BK.call('st_move', { p_token: TOKEN, p_id: moving, p_start: t })
                    : BK.call('st_book', { p_token: TOKEN, p_start: t, p_note: (document.getElementById('note') || {}).value || null });
     p.then(function () {
-      closeSheet(); S.moving = null; toast(moving ? '已经换好时间 ✅' : '约好了 ✅ 到时候见'); load().then(function () { window.scrollTo(0, 0); });
+      S.moving = null; confetti(); done(t, end, moving); load(true);
     }, function (e) { closeSheet(); toast(e.message, true); load(true); });
   };
 }
-function startMove(id) { S.moving = id; render(true); var el = document.querySelector('.days'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function done(t, end, moved) {
+  sheet('<div class="center"><div class="ok-em">' + (moved ? '🔁' : '🎉') + '</div><h3 style="margin-top:10px">' + (moved ? '时间换好啦' : '约好啦，到时候见！') + '</h3>' +
+    '<div class="big">' + BK.md(t) + ' ' + BK.wd(t) + ' ' + BK.hm(t) + '</div><div class="note">到 ' + BK.hm(end) + ' · 记得提前几分钟进教室</div></div>' +
+    '<div class="two"><button class="btn ghost" onclick="ics(\'' + t + '\',\'' + end.toISOString() + '\')">📲 存进日历</button><button class="btn" onclick="closeSheet();window.scrollTo({top:0,behavior:\'smooth\'})">好的</button></div>');
+}
+function ics(a, b) {
+  var f = function (x) { return new Date(x).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+  var txt = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//book//CN\r\nBEGIN:VEVENT\r\nUID:' + f(a) + '-' + S.data.me.id + '@book\r\nDTSTAMP:' + f(Date.now()) +
+    '\r\nDTSTART:' + f(a) + '\r\nDTEND:' + f(b) + '\r\nSUMMARY:英语课 English class\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:30 分钟后上英语课\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  var url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+  var el = document.createElement('a'); el.href = url; el.download = 'english-class.ics'; document.body.appendChild(el); el.click(); el.remove();
+  toast('如果没反应，用手机自带浏览器打开这个页面再试');
+}
+function startMove(id) { S.moving = id; render(true); toPicker(); }
 function askCancel(id) {
   var b = S.data.upcoming.filter(function (x) { return x.id === id; })[0];
   sheet('<h3>确定取消这节课？</h3><div class="big">' + BK.full(b.start) + '</div><div class="note">取消后这个时间别人就能约了。想换时间的话用「改时间」更方便。</div>' +
@@ -247,40 +362,58 @@ function markReplies() {
   var ids = S.data.mine.filter(function (p) { return p.reply; }).map(function (p) { return p.id; });
   try { localStorage.setItem(seenKey(), JSON.stringify(ids)); } catch (e) {}
 }
+var QTAGS = ['📝 作业', '✍️ 写作', '🗣 口语', '🎧 听力', '📖 阅读', '🔤 单词语法', '📅 考试安排'];
 function qView() {
-  var d = S.data, h = '<p class="sub" style="margin-top:12px">课上没来得及问的、做作业卡住的、考试相关的，都可以写在这里。老师看到会回复你，一般 1–2 天内。<br>急事（比如马上要上课了）请直接微信。</p>';
+  var d = S.data, h = '<h2>🙋 有问题就问</h2><p class="sub">课上没来得及问的、作业卡住的、考试相关的都可以。老师一般 1–2 天内回复，急事请直接微信。</p>';
+  h += '<div class="chips">' + QTAGS.map(function (t) { return '<button class="chip' + (S.tags.indexOf(t) >= 0 ? ' on' : '') + '" onclick="tag(this,\'' + t + '\')">' + t + '</button>'; }).join('') + '</div>';
   h += '<textarea id="body" maxlength="2000" placeholder="例如：Task 2 结尾一定要写 In conclusion 吗？"></textarea>';
-  h += '<div class="row"><span class="chk">只有老师能看到你的名字</span><button class="btn" onclick="send(\'q\',this)">发送</button></div>';
+  h += '<div class="row"><span class="chk">🔒 只有老师能看到是谁问的</span><button class="btn" onclick="send(\'q\',this)">发送</button></div>';
   var mine = d.mine.filter(function (p) { return p.kind === 'q'; });
-  if (mine.length) h += '<h2>我问过的</h2>' + mine.map(msgCard).join('');
+  if (mine.length) h += '<h2>💬 我和老师</h2><div class="thread">' + mine.slice().reverse().map(chat).join('') + '</div>';
   if (d.faq.length) {
-    h += '<h2>常见问题</h2><p class="sub">老师挑出来的大家都会遇到的问题（不显示是谁问的）</p>' +
+    h += '<h2>⭐ 常见问题</h2><p class="sub">老师挑出来大家都会遇到的问题（不显示是谁问的）</p>' +
       d.faq.map(function (f) { return '<details class="faq"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('');
   }
   return h;
 }
-function msgCard(p) {
-  return '<div class="msg"><div class="q">' + esc(p.body) + '</div><div class="meta">' + BK.md(p.at) + ' ' + BK.hm(p.at) + '</div>' +
-    (p.reply ? '<div class="a"><b>老师回复</b>' + esc(p.reply) + '</div>' : '<div class="wait">⏳ 老师还没回复</div>') + '</div>';
+function chat(p) {
+  return '<div class="bub me">' + esc(p.body) + '</div><div class="meta">' + BK.md(p.at) + ' ' + BK.hm(p.at) + '</div>' +
+    (p.reply ? '<div class="th"><div class="av">T</div><div class="bub">' + esc(p.reply) + '</div></div><div style="height:8px"></div>'
+             : '<div class="wait">⏳ 老师看到后会回复你</div>');
+}
+function tag(el, t) {
+  var i = S.tags.indexOf(t); if (i >= 0) S.tags.splice(i, 1); else S.tags.push(t);
+  el.classList.toggle('on');
 }
 
 /* ---------- 意见 ---------- */
+var MOODS = [['😍', '很喜欢'], ['🙂', '挺好'], ['😐', '一般'], ['😕', '不太好']];
+var FTAGS = ['节奏太快', '节奏太慢', '作业太多', '作业太少', '想多练口语', '想多练写作', '想多做真题', '讲得很清楚', '课很有意思'];
 function fbView() {
-  var d = S.data, h = '<p class="sub" style="margin-top:12px">觉得哪里讲得太快、作业太多太少、想多练哪一块、喜欢什么样的课……都可以说。<b style="color:var(--ink)">只有老师能看到。</b></p>';
-  h += '<textarea id="body" maxlength="2000" placeholder="例如：听力课节奏有点快，希望每题讲完再放下一段"></textarea>';
-  h += '<div class="row"><label class="chk"><input type="checkbox" id="anon"> 匿名发送</label><button class="btn" onclick="send(\'fb\',this)">发送</button></div>';
-  h += '<p class="sub" style="margin-top:8px">匿名发送的话，老师不知道是谁写的，你这里也不会保留记录。</p>';
+  var d = S.data, h = '<h2>💡 说说你对课的感觉</h2><p class="sub">喜欢什么、想改什么都可以说。<b style="color:var(--ink)">只有老师能看到</b>，还可以匿名。</p>';
+  h += '<div class="moods">' + MOODS.map(function (m, i) { return '<button class="mood' + (S.mood === i ? ' on' : '') + '" onclick="S.mood=' + i + ';document.querySelectorAll(\'.mood\').forEach(function(x,j){x.classList.toggle(\'on\',j===' + i + ')})"><span>' + m[0] + '</span>' + m[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="chips">' + FTAGS.map(function (t) { return '<button class="chip' + (S.tags.indexOf(t) >= 0 ? ' on' : '') + '" onclick="tag(this,\'' + t + '\')">' + t + '</button>'; }).join('') + '</div>';
+  h += '<textarea id="body" maxlength="2000" placeholder="还想说点什么？（选了上面的也可以不写）"></textarea>';
+  h += '<div class="row"><label class="chk"><input type="checkbox" id="anon"> 🎭 匿名发送</label><button class="btn" onclick="send(\'fb\',this)">发送</button></div>';
+  h += '<p class="sub" style="margin-top:8px">匿名的话老师不知道是谁写的，你这里也不会留下记录。</p>';
   var mine = d.mine.filter(function (p) { return p.kind === 'fb'; });
-  if (mine.length) h += '<h2>我提过的意见</h2>' + mine.map(msgCard).join('');
+  if (mine.length) h += '<h2>🗂 我提过的意见</h2><div class="thread">' + mine.slice().reverse().map(chat).join('') + '</div>';
   return h;
 }
 
 function send(kind, btn) {
   var ta = document.getElementById('body'), v = ta.value.trim(), anon = !!(document.getElementById('anon') || {}).checked;
-  if (v.length < 2) { toast('先写点内容吧', true); return; }
+  var pre = [];
+  if (kind === 'fb' && S.mood != null) pre.push(MOODS[S.mood][0] + ' ' + MOODS[S.mood][1]);
+  var tags = S.tags.filter(function (t) { return (kind === 'q' ? QTAGS : FTAGS).indexOf(t) >= 0; });
+  if (tags.length) pre.push('[' + tags.join(' / ') + ']');
+  var body = (pre.length ? pre.join(' ') + (v ? '\n' : '') : '') + v;
+  if (kind === 'q' && v.length < 2) { toast('先写下你的问题吧', true); return; }
+  if (body.length < 2) { toast('选一个表情或写点什么吧', true); return; }
   btn.disabled = true; btn.textContent = '发送中…';
-  BK.call('st_post', { p_token: TOKEN, p_kind: kind, p_body: v, p_anon: anon }).then(function () {
-    toast(kind === 'q' ? '发好了，老师回复后这里会显示 ✅' : '收到啦，谢谢你 🙏'); load();
+  BK.call('st_post', { p_token: TOKEN, p_kind: kind, p_body: body, p_anon: anon }).then(function () {
+    S.mood = null; S.tags = []; confetti();
+    toast(kind === 'q' ? '发好了，老师回复后这里会显示 ✅' : '收到啦，谢谢你 🙏'); load(true);
   }, function (e) { btn.disabled = false; btn.textContent = '发送'; toast(e.message, true); });
 }
 
