@@ -2,7 +2,7 @@
 -- 在 Supabase 的 SQL Editor 里整段运行一次即可；重复运行也安全（函数会被替换，表已存在就跳过）。
 -- 学生和老师都只能通过下面的函数读写；表本身开了 RLS 且没有任何 policy，匿名 key 直接查表什么也拿不到。
 
-create extension if not exists pgcrypto;
+-- 只用 Postgres 自带的 gen_random_uuid()，不需要扩展
 
 -- ---------- 表 ----------
 create table if not exists students (
@@ -347,7 +347,7 @@ begin
   perform _admin(p_key);
   if p_id !~ '^[a-z0-9]{2,20}$' then raise exception 'id 只能用小写字母和数字' using errcode = 'P0001'; end if;
   insert into students (id, name, token, dur_min, hours_left, active)
-  values (p_id, p_name, p_id || '-' || encode(gen_random_bytes(6), 'hex'), coalesce(p_dur, 60), p_hours, p_active)
+  values (p_id, p_name, p_id || '-' || left(replace(gen_random_uuid()::text, '-', ''), 12), coalesce(p_dur, 60), p_hours, p_active)
   on conflict (id) do update set name = excluded.name, dur_min = excluded.dur_min,
                                  hours_left = excluded.hours_left, active = excluded.active
   returning token into t;
