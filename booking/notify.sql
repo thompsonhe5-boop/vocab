@@ -28,7 +28,7 @@ begin
   perform net.http_post(
     url := u,
     body := jsonb_build_object('title', p_title, 'body', p_body, 'group', '约课', 'sound', 'minuet'),
-    headers := '{"Content-Type": "application/json; charset=utf-8"}'::jsonb);
+    headers := '{"Content-Type": "application/json"}'::jsonb);
 exception when others then
   raise warning 'push failed: %', sqlerrm;  -- 推送失败不能影响学生约课
 end $$;
